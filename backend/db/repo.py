@@ -7,6 +7,7 @@ import json
 import re
 import threading
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -99,14 +100,20 @@ class CompanyDirectory:
 
 
 class PageStore:
-    """Full page text (the verifier checks numbers against the whole cited page, not just the chunk)."""
+    """Full page text (the verifier checks numbers against the whole cited page, not just the chunk).
 
-    def __init__(self, dsn: str) -> None:
+    Keeps a bounded LRU cache so a long-running API process does not grow without limit.
+    """
+
+    def __init__(self, dsn: str, max_pages: int = 4000) -> None:
         self.dsn = dsn
-        self._cache: dict[tuple[int, int], str] = {}
+        self.max_pages = max_pages
+        self._cache: OrderedDict[tuple[int, int], str] = OrderedDict()
+        self._lock = threading.Lock()
 
     def get_many(self, keys: set[tuple[int, int]]) -> dict[tuple[int, int], str]:
-        missing = [k for k in keys if k not in self._cache]
+        with self._lock:
+            missing = [k for k in keys if k not in self._cache]
         if missing:
             with connection(self.dsn) as conn:
                 rows = conn.execute(
@@ -116,9 +123,19 @@ class PageStore:
                     """,
                     ([k[0] for k in missing], [k[1] for k in missing]),
                 ).fetchall()
-            for r in rows:
-                self._cache[(r["document_id"], r["page_no"])] = r["text"]
-        return {k: self._cache[k] for k in keys if k in self._cache}
+            fetched = {(r["document_id"], r["page_no"]): r["text"] for r in rows}
+        else:
+            fetched = {}
+        with self._lock:
+            self._cache.update(fetched)
+            out = {}
+            for k in keys:
+                if k in self._cache:
+                    self._cache.move_to_end(k)
+                    out[k] = self._cache[k]
+            while len(self._cache) > self.max_pages:
+                self._cache.popitem(last=False)
+        return out
 
     def get(self, document_id: int, page_no: int) -> str | None:
         return self.get_many({(document_id, page_no)}).get((document_id, page_no))
@@ -134,6 +151,29 @@ def get_document(dsn: str, document_id: int) -> dict[str, Any] | None:
             """,
             (document_id,),
         ).fetchone()
+
+
+def list_documents(dsn: str, corpora: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+    """Ingested documents (for the UI's company/document pickers)."""
+    where, params = "WHERE d.status = 'done'", {}
+    if corpora:
+        where += " AND d.corpus = ANY(%(corpora)s)"
+        params = {"corpora": list(corpora)}
+    with connection(dsn) as conn:
+        return conn.execute(
+            f"""
+            SELECT d.id, d.ticker, d.fiscal_year, d.doc_type, d.title, d.num_pages, d.corpus,
+                   (d.source_url IS NOT NULL AND d.source_url LIKE 'http%%') AS has_source_url
+            FROM documents d {where} ORDER BY d.ticker, d.fiscal_year
+            """,
+            params,
+        ).fetchall()
+
+
+def ping(dsn: str) -> bool:
+    """True when the database answers a trivial query."""
+    with connection(dsn) as conn:
+        return conn.execute("SELECT 1 AS ok").fetchone() is not None
 
 
 # ---- answer cache -------------------------------------------------------------------------------------------

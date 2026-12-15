@@ -70,6 +70,23 @@ def unknown_company_names(question: str, directory: CompanyDirectory) -> list[st
     return names
 
 
+_WINDOW = re.compile(
+    r"\b(?:last|past|previous)\s+(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s+(?:fiscal\s+)?years?\b",
+    re.I,
+)
+_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+
+
+def trend_window(question: str, default: int = 3) -> int:
+    """How many years a trend question asks for ("over the last 5 years" -> 5), clamped to 2..10."""
+    m = _WINDOW.search(question)
+    if not m:
+        return default
+    raw = m.group(1).lower()
+    n = _WORDS.get(raw) or int(raw)
+    return max(2, min(n, 10))
+
+
 def prepass(question: str, directory: CompanyDirectory, filters: dict[str, Any]) -> dict[str, Any]:
     companies = directory.resolve(question)
     tickers = [c.ticker for c in companies]
@@ -139,13 +156,17 @@ def merge(
         if len(tickers) >= 2 and metrics and qtype in ("lookup", "calculation"):
             qtype = "comparison"
 
-    # Default years: latest year available for all named companies (or the last three for trends).
+    # Default years: the latest report year for all named companies; for trends, the last N years with
+    # figures (prior-year comparatives in a report count), N from "last 5 years" (default 3).
     years_defaulted = False
     if not years and tickers:
-        available = [set(info.years) for t in tickers if (info := directory.get(t))]
+        question = detected.get("question", "")
+        trend = _TREND.search(question)
+        infos = [info for t in tickers if (info := directory.get(t))]
+        available = [set(info.data_years or info.years) if trend else set(info.years) for info in infos]
         common = sorted(set.intersection(*available)) if available else []
         if common:
-            years = common[-3:] if _TREND.search(detected.get("question", "")) else [common[-1]]
+            years = common[-trend_window(question) :] if trend else [common[-1]]
             years_defaulted = True
 
     names = [info.name for t in tickers if (info := directory.get(t))]

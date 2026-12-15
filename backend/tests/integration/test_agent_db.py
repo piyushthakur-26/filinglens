@@ -144,3 +144,9 @@ def test_baseline_pipeline(settings, runner):
         "unverified",
         "not_applicable",
     )
+
+
+def test_trend_without_explicit_years_covers_last_three(runner):
+    r = runner.ask("What is ACME's operating margin trend over the last 3 years?")
+    assert r["entities"]["years"] == [2023, 2024, 2025]
+    assert r["chart"]["x"] == ["FY23", "FY24", "FY25"] and r["verification"]["status"] == "verified"

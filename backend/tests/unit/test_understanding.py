@@ -72,3 +72,19 @@ def test_follow_up_inherits_from_history():
 def test_ui_filters_used_when_question_has_no_company():
     entities, _ = merge(prepass("What was revenue in FY25?", D, {"tickers": ["GLOBEX"]}), None, D, [])
     assert entities.tickers == ["GLOBEX"]
+
+
+def test_trend_defaults_to_last_n_years_with_figures():
+    from backend.agent.understanding import trend_window
+
+    assert trend_window("trend over the last 5 years") == 5
+    assert trend_window("over the past three fiscal years") == 3
+    assert trend_window("revenue trend") == 3
+    assert trend_window("over the last 40 years") == 10
+    # FY23 comes from the FY24 report's comparative column, so it counts for trends
+    entities, _ = merge(
+        prepass("What is ACME's operating margin trend over the last 3 years?", D, {}), None, D, []
+    )
+    assert entities.years == [2023, 2024, 2025] and entities.years_defaulted
+    entities, _ = merge(prepass("ACME revenue trend over the last 2 years", D, {}), None, D, [])
+    assert entities.years == [2024, 2025]

@@ -1,0 +1,43 @@
+"""Pure helpers behind the API: client IP behind proxies, PDF path safety, cache eligibility."""
+
+from pathlib import Path
+
+from starlette.requests import Request
+
+from backend.app.main import _is_cacheable, client_ip, find_pdf
+from backend.app.schemas import AskFilters
+from backend.app.settings import Settings
+
+
+def make_request(xff: str | None, peer: str = "10.0.0.9") -> Request:
+    headers = [(b"x-forwarded-for", xff.encode())] if xff else []
+    return Request({"type": "http", "headers": headers, "client": (peer, 1234)})
+
+
+def test_client_ip_ignores_spoofed_forwarded_for_entries():
+    req = make_request("6.6.6.6, 203.0.113.7")
+    assert client_ip(req, trusted_hops=1) == "203.0.113.7"  # rightmost entry is added by the trusted proxy
+    assert client_ip(req, trusted_hops=0) == "10.0.0.9"  # no proxy trusted: use the socket peer
+    assert client_ip(make_request(None), trusted_hops=1) == "10.0.0.9"
+
+
+def test_find_pdf_refuses_path_traversal(tmp_path: Path):
+    (tmp_path / "acme.pdf").write_bytes(b"%PDF-1.4")
+    settings = Settings(raw_pdf_dir=str(tmp_path), extra_pdf_dirs="")
+    assert find_pdf(settings, "acme.pdf") == (tmp_path / "acme.pdf").resolve()
+    for bad in ("../acme.pdf", "/etc/passwd", "sub/acme.pdf", "acme.txt", None, ""):
+        assert find_pdf(settings, bad) is None
+
+
+def test_only_successful_answers_are_cached():
+    assert _is_cacheable({"refusal": None, "verification": {"status": "verified"}})
+    assert _is_cacheable({"refusal": {"kind": "advice"}, "verification": {"status": "not_applicable"}})
+    assert not _is_cacheable({"refusal": {"kind": "error"}, "verification": {"status": "not_applicable"}})
+    assert not _is_cacheable({"refusal": None, "verification": {"status": "partial"}})
+    assert not _is_cacheable({"refusal": None, "verification": {"status": "unverified"}})
+
+
+def test_filters_are_normalised():
+    f = AskFilters(tickers=[" infy ", "INFY", ""], fiscal_years=[2025, 2024, 1800])
+    assert f.as_dict() == {"tickers": ["INFY"], "years": [2024, 2025]}
+    assert AskFilters().as_dict() == {}

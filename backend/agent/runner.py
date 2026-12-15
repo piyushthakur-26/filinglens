@@ -15,7 +15,7 @@ from typing import Any
 from langgraph.checkpoint.base import BaseCheckpointSaver
 
 from backend.agent.graph import AgentDeps, build_graph
-from backend.agent.state import new_turn
+from backend.agent.state import Entities, Turn, new_turn
 from backend.agent.tools import FinancialsTool
 from backend.app.settings import Settings
 from backend.core.fiscal import fy_label
@@ -24,6 +24,7 @@ from backend.db.repo import CompanyDirectory, PageStore
 from backend.llm.base import LLMProvider
 from backend.llm.chain import MeteredLLM, UsageMeter
 from backend.llm.factory import build_llm
+from backend.llm.fake import FakeLLM
 from backend.retrieval.models import get_embedder, get_reranker
 from backend.retrieval.search import Retriever
 
@@ -154,6 +155,33 @@ class AgentRunner:
             "detail": f"{response['latency_ms'] / 1000:.1f}s",
         }
         yield {"type": "final", "response": response}
+
+    def thread_history(self, thread_id: str) -> list[dict[str, Any]]:
+        """Earlier turns stored for a conversation thread ([] for a new thread or without a checkpointer)."""
+        if self.checkpointer is None:
+            return []
+        saved = self.checkpointer.get_tuple({"configurable": {"thread_id": thread_id}})
+        if saved is None:
+            return []
+        history = saved.checkpoint.get("channel_values", {}).get("history", [])
+        return list(history) if isinstance(history, list) else []
+
+    def remember(self, thread_id: str, question: str, response: dict[str, Any]) -> None:
+        """Record a turn answered without running the graph (a cache hit), so follow-ups keep their context."""
+        if self.checkpointer is None:
+            return
+        e = Entities.model_validate(response.get("entities") or {})
+        turn = Turn(
+            question=question, tickers=e.tickers, years=e.years, metrics=e.metrics,
+            question_type=response.get("question_type", "lookup"), answer_summary=str(response.get("answer", ""))[:300],
+        )  # fmt: skip
+        # No node runs here, so the LLM is never called.
+        deps = AgentDeps(self.settings, FakeLLM(), self.retriever, self.financials, self.directory, self.pages,
+                         self.corpora)  # fmt: skip
+        graph = build_graph(deps, self.checkpointer)
+        graph.update_state(
+            {"configurable": {"thread_id": thread_id}}, {"history": [turn.model_dump()]}, as_node="finalize"
+        )
 
     def ask(self, question: str, **kwargs: Any) -> dict[str, Any]:
         final: dict[str, Any] = {}

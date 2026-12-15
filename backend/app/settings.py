@@ -56,9 +56,15 @@ class Settings(BaseSettings):
     daily_budget_usd: float = 1.0
     daily_request_cap: int = 500
     max_question_chars: int = 1000
+    max_request_bytes: int = 16_384
+    # Proxies in front of the API that append to X-Forwarded-For (Cloud Run: 1). 0 = use the socket peer.
+    trusted_proxy_hops: int = 0
     log_level: str = "INFO"
     pdf_base_url: str = ""
     raw_pdf_dir: str = "data/raw"
+    # Extra folders the PDF viewer may serve from (fixtures in dev/CI).
+    extra_pdf_dirs: str = "data/fixtures,data/financebench"
+    evals_results_dir: str = "evals/results"
 
     # Observability
     langfuse_public_key: str | None = None
