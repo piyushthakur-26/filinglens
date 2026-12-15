@@ -1,0 +1,248 @@
+# Reports to ingest. The owner downloads each PDF from NSE
+# (https://www.nseindia.com/companies-listing/corporate-filings-annual-reports) and saves it as data/raw/<file>.
+# Ingestion never scrapes NSE/BSE; entries without a PDF on disk are reported as "missing" and skipped.
+# fiscal_year = the year the fiscal year ends (2025 = FY2024-25).
+corpus: india
+companies:
+- ticker: TCS
+  name: Tata Consultancy Services Ltd
+  aliases:
+  - TCS
+  - Tata Consultancy
+  - Tata Consultancy Services
+  sector: IT Services
+- ticker: INFY
+  name: Infosys Ltd
+  aliases:
+  - Infosys
+  sector: IT Services
+- ticker: HDFCBANK
+  name: HDFC Bank Ltd
+  aliases:
+  - HDFC Bank
+  - HDFC
+  sector: Banking
+- ticker: ICICIBANK
+  name: ICICI Bank Ltd
+  aliases:
+  - ICICI Bank
+  - ICICI
+  sector: Banking
+- ticker: MARUTI
+  name: Maruti Suzuki India Ltd
+  aliases:
+  - Maruti
+  - Maruti Suzuki
+  sector: Automobiles
+- ticker: M&M
+  name: Mahindra & Mahindra Ltd
+  aliases:
+  - M&M
+  - Mahindra
+  - Mahindra and Mahindra
+  sector: Automobiles
+- ticker: HINDUNILVR
+  name: Hindustan Unilever Ltd
+  aliases:
+  - HUL
+  - Hindustan Unilever
+  sector: FMCG
+- ticker: ITC
+  name: ITC Ltd
+  aliases:
+  - ITC
+  sector: FMCG
+- ticker: SUNPHARMA
+  name: Sun Pharmaceutical Industries Ltd
+  aliases:
+  - Sun Pharma
+  - Sun Pharmaceutical
+  sector: Pharmaceuticals
+- ticker: RELIANCE
+  name: Reliance Industries Ltd
+  aliases:
+  - Reliance
+  - RIL
+  - Reliance Industries
+  sector: Conglomerate
+reports:
+- company: Tata Consultancy Services Ltd
+  ticker: TCS
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: tcs_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Tata Consultancy Services Ltd
+  ticker: TCS
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: tcs_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Tata Consultancy Services Ltd
+  ticker: TCS
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: tcs_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Infosys Ltd
+  ticker: INFY
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: infy_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Infosys Ltd
+  ticker: INFY
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: infy_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Infosys Ltd
+  ticker: INFY
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: infy_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: HDFC Bank Ltd
+  ticker: HDFCBANK
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: hdfcbank_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: HDFC Bank Ltd
+  ticker: HDFCBANK
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: hdfcbank_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: HDFC Bank Ltd
+  ticker: HDFCBANK
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: hdfcbank_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: ICICI Bank Ltd
+  ticker: ICICIBANK
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: icicibank_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: ICICI Bank Ltd
+  ticker: ICICIBANK
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: icicibank_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: ICICI Bank Ltd
+  ticker: ICICIBANK
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: icicibank_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Maruti Suzuki India Ltd
+  ticker: MARUTI
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: maruti_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Maruti Suzuki India Ltd
+  ticker: MARUTI
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: maruti_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Maruti Suzuki India Ltd
+  ticker: MARUTI
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: maruti_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Mahindra & Mahindra Ltd
+  ticker: M&M
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: mm_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Mahindra & Mahindra Ltd
+  ticker: M&M
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: mm_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Mahindra & Mahindra Ltd
+  ticker: M&M
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: mm_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Hindustan Unilever Ltd
+  ticker: HINDUNILVR
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: hindunilvr_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Hindustan Unilever Ltd
+  ticker: HINDUNILVR
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: hindunilvr_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Hindustan Unilever Ltd
+  ticker: HINDUNILVR
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: hindunilvr_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: ITC Ltd
+  ticker: ITC
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: itc_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: ITC Ltd
+  ticker: ITC
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: itc_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: ITC Ltd
+  ticker: ITC
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: itc_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Sun Pharmaceutical Industries Ltd
+  ticker: SUNPHARMA
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: sunpharma_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Sun Pharmaceutical Industries Ltd
+  ticker: SUNPHARMA
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: sunpharma_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Sun Pharmaceutical Industries Ltd
+  ticker: SUNPHARMA
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: sunpharma_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Reliance Industries Ltd
+  ticker: RELIANCE
+  fiscal_year: 2023
+  doc_type: annual_report
+  file: reliance_fy23.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Reliance Industries Ltd
+  ticker: RELIANCE
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: reliance_fy24.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'
+- company: Reliance Industries Ltd
+  ticker: RELIANCE
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: reliance_fy25.pdf
+  source_url: 'TODO: paste the NSE annual-report PDF URL'

@@ -75,13 +75,14 @@ extend-exclude = ["references", "frontend", "backend/db/migrations/versions"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT"]
 ignore = [
+    "E501",   # line length is owned by `ruff format`
     "S101",   # assert is fine in tests
     "S608",   # we build SQL only from allow-listed identifiers; values are always parameterised
     "RUF001", "RUF002", "RUF003",  # the rupee sign and en dashes are intentional
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"backend/tests/**" = ["S", "PT011"]
+"backend/tests/**" = ["S", "PT011", "PT018"]
 "evals/**" = ["S311"]
 "scripts/**" = ["S311"]
 
@@ -100,6 +101,7 @@ ignore_errors = true
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "integration: needs a running Postgres with pgvector (DATABASE_URL)",
 ]

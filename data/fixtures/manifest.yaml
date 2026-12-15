@@ -1,0 +1,53 @@
+corpus: fixture
+companies:
+- ticker: ACME
+  name: ACME Ltd
+  aliases:
+  - Acme
+  - ACME Limited
+  sector: Industrials
+- ticker: GLOBEX
+  name: Globex Ltd
+  aliases:
+  - Globex
+  - Globex Limited
+  sector: FMCG
+reports:
+- company: ACME Ltd
+  ticker: ACME
+  fiscal_year: 2024
+  doc_type: annual_report
+  file: acme_fy24.pdf
+  source_url: https://example.com/fixtures/acme_fy24.pdf
+  pages:
+    cover: 1
+    chairman: 2
+    highlights: 3
+    pl: 4
+    bs: 5
+- company: ACME Ltd
+  ticker: ACME
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: acme_fy25.pdf
+  source_url: https://example.com/fixtures/acme_fy25.pdf
+  pages:
+    cover: 1
+    chairman: 2
+    highlights: 3
+    pl: 4
+    bs: 5
+    standalone: 6
+    injection: 7
+- company: Globex Ltd
+  ticker: GLOBEX
+  fiscal_year: 2025
+  doc_type: annual_report
+  file: globex_fy25.pdf
+  source_url: https://example.com/fixtures/globex_fy25.pdf
+  pages:
+    cover: 1
+    chairman: 2
+    mdna: 3
+    pl: 4
+    bs: 5

@@ -1,0 +1,120 @@
+"""Parsing, chunking and financials extraction on the fixture PDFs - no database needed."""
+
+import pytest
+
+from backend.ingestion.chunk import chunk_document
+from backend.ingestion.financials import (
+    FinancialRow,
+    PageContext,
+    extract_document,
+    extract_rules,
+    looks_like_statement,
+    statement_lines,
+    validate,
+)
+from backend.ingestion.parse import ParsedPage, PdfPlumberParser, get_parser
+from backend.llm.fake import FakeLLM
+from scripts.make_fixture_pdfs import GROUND_TRUTH, INJECTION, STANDALONE
+
+
+@pytest.fixture(scope="module")
+def acme25(fixture_pdfs):
+    return PdfPlumberParser().parse(fixture_pdfs / "acme_fy25.pdf")
+
+
+@pytest.fixture(scope="module")
+def globex25(fixture_pdfs):
+    return PdfPlumberParser().parse(fixture_pdfs / "globex_fy25.pdf")
+
+
+def test_parse_pages_and_tables(acme25):
+    assert len(acme25.pages) == 7
+    assert acme25.pages[3].tables, "P&L page should have a table"
+    assert "12,450" in acme25.pages[3].text
+    assert INJECTION[:30] in acme25.pages[6].text  # hidden text is extracted, so guardrails must handle it
+
+
+def test_chunks_are_page_aware_and_tables_intact(acme25):
+    chunks = chunk_document(acme25)
+    tables = [c for c in chunks if c.is_table]
+    assert tables and all("|" in c.content for c in tables)
+    pl = next(c for c in tables if c.page_no == 4)
+    assert "Revenue from operations" in pl.content and "Profit for the year" in pl.content
+    assert "(Rs. in crore" in pl.content  # unit line travels with the table
+    assert len({c.content_hash for c in chunks}) == len(chunks)
+
+
+def test_statement_lines_align_years():
+    text = "Particulars FY 2024-25 FY 2023-24\nRevenue from operations 24 12,450 11,200\nOther income 210 180"
+    lines = statement_lines(text)
+    assert lines[0].label == "Revenue from operations"
+    assert lines[0].values == ["12,450", "11,200"] and lines[0].years == [2025, 2024]
+
+
+def test_statement_lines_us_style_header():
+    text = "Year Ended\nDecember 31, December 25,\n2022 2021\n(In millions)\nNet revenue $ 23,601 $ 16,434\nNet income $ 1,320 $ 3,162"
+    lines = statement_lines(text)
+    assert [(ln.label, ln.values, ln.years) for ln in lines] == [
+        ("Net revenue", ["23,601", "16,434"], [2022, 2021]), ("Net income", ["1,320", "3,162"], [2022, 2021])
+    ]  # fmt: skip
+
+
+def test_no_year_header_means_no_rows():
+    page = ParsedPage(page_no=1, text="Revenue from operations 12,450 11,200", prose="", tables=[])
+    assert extract_rules(PageContext("X", 2025, page)) == []
+
+
+def _by_key(rows):
+    return {(r.fiscal_year, r.scope, r.metric): r for r in rows}
+
+
+def test_extract_acme_matches_ground_truth(acme25):
+    rows = _by_key(extract_document(acme25, "ACME", 2025, llm=FakeLLM()))
+    for year in (2024, 2025):
+        truth = GROUND_TRUTH["ACME"][year]
+        for metric in ("revenue", "ebitda", "operating_profit", "pat", "eps", "total_assets", "total_equity",
+                       "total_debt", "cash"):  # fmt: skip
+            assert rows[(year, "consolidated", metric)].value == pytest.approx(truth[metric]), metric
+    assert rows[(2025, "standalone", "revenue")].value == STANDALONE["ACME"][2025]["revenue"]
+    assert rows[(2025, "consolidated", "revenue")].source_page == 3
+    assert rows[(2025, "consolidated", "pat")].confidence == "high"
+    assert rows[(2025, "consolidated", "total_debt")].method.startswith("rules+sum")
+
+
+def test_extract_globex_normalises_lakh_to_crore(globex25):
+    rows = _by_key(extract_document(globex25, "GLOBEX", 2025))
+    revenue = rows[(2025, "consolidated", "revenue")]
+    assert revenue.value == pytest.approx(8940) and revenue.unit == "INR crore"
+    assert revenue.raw_value == "8,94,000"
+    assert rows[(2025, "consolidated", "eps")].value == pytest.approx(24.0)
+    assert rows[(2025, "consolidated", "eps")].unit == "INR"
+
+
+def test_llm_disagreement_lowers_confidence(acme25):
+    page = acme25.pages[3]  # P&L
+    wrong = {"items": [{"metric": "revenue", "fiscal_year": 2025, "value": 99999, "raw_label": "Revenue"}]}
+    rows = _by_key(extract_document(type(acme25)(acme25.path, [page], "x"), "ACME", 2025,
+                                    llm=FakeLLM(scripted={"extract_financials": [wrong]})))  # fmt: skip
+    assert rows[(2025, "consolidated", "revenue")].confidence == "low"
+
+
+def test_validate_flags_impossible_values():
+    def row(metric, value):
+        return FinancialRow(
+            "X", 2025, "consolidated", metric, value, "INR crore", 1, metric, str(value), "high", "rules"
+        )
+
+    rows = validate([row("total_equity", 500), row("total_assets", 100), row("revenue", -5)])
+    flagged = {r.metric for r in rows if r.confidence == "low"}
+    assert flagged == {"total_equity", "revenue"}
+
+
+def test_looks_like_statement(acme25):
+    assert looks_like_statement(acme25.pages[3])
+    assert not looks_like_statement(acme25.pages[0])
+
+
+def test_get_parser():
+    assert get_parser("pdfplumber").name == "pdfplumber"
+    with pytest.raises(ValueError):
+        get_parser("nope")
