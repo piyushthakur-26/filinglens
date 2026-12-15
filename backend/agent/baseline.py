@@ -7,7 +7,7 @@ deterministic verifier runs afterwards (report-only) so the comparison with the 
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, Literal
 
 from backend.agent.respond import CitationIndex
 from backend.agent.state import AnswerDraft, Evidence
@@ -31,11 +31,12 @@ def run_baseline(
     corpora: tuple[str, ...],
     k: int = 6,
     rerank: bool = True,
+    mode: Literal["hybrid", "vector", "keyword"] = "hybrid",
 ) -> dict[str, Any]:
     start = time.perf_counter()
     meter = UsageMeter(settings.agent_token_budget)
     metered = MeteredLLM(llm, meter)
-    results = retriever.search(question, Filters(corpora=corpora), k=k, rerank=rerank)
+    results = retriever.search(question, Filters(corpora=corpora), k=k, mode=mode, rerank=rerank)
     evidence = [
         Evidence(
             id=f"E{i}", chunk_id=r.chunk_id, document_id=r.document_id, ticker=r.ticker, company=r.company,

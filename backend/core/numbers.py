@@ -36,7 +36,9 @@ _PAGE_UNIT_RE = re.compile(
 )
 
 # A number: optional sign or parentheses, digits with , grouping (Indian or international), optional decimals.
-_NUM_RE = re.compile(r"(?<![\w.])(\(?-?\d[\d,]*(?:\.\d+)?\)?)(?![\w])")
+# Possessive quantifiers: a number followed by letters is rejected whole (no backtracking to "0" in "0.40y");
+# a trailing "x" (ratio, e.g. "0.40x") is allowed.
+_NUM_RE = re.compile(r"(?<![\w.])(\(?-?\d[\d,]*+(?:\.\d+)?+\)?)(?!(?!x\b)\w)")
 
 # Things that look like numbers but are dates / fiscal years / note references.
 _YEARISH_RE = re.compile(

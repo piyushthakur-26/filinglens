@@ -249,7 +249,7 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
             for m, y in _required_inputs(s.metric or "", s.fiscal_year or 0)
         }
         have = {(f.ticker, f.metric, f.fiscal_year) for f in facts}
-        todo = needed - have
+        todo = needed - have if settings.agent_use_sql else set()
         if todo:
             tickers = sorted({t for t, _, _ in todo if t})
             years = sorted({y for _, _, y in todo})
@@ -491,7 +491,7 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
         return "answer"
 
     def after_answer(state: AgentState) -> str:
-        return "finalize" if state.get("error") else "verify"
+        return "finalize" if state.get("error") or not settings.agent_verify else "verify"
 
     def after_verify(state: AgentState) -> str:
         report = state.get("verification") or {}

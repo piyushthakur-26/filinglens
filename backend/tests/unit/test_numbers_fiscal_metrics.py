@@ -97,3 +97,10 @@ def test_match_label(label, metric):
 def test_metric_helpers():
     assert metric_name("operating_margin") == "Operating margin"
     assert "revenue from operations" in search_terms("operating_margin")
+
+
+def test_extract_numbers_handles_ratio_suffix_without_partial_matches():
+    from backend.core.numbers import extract_numbers
+
+    assert [n.value for n in extract_numbers("D/E 0.40x vs 0.75x")] == [0.40, 0.75]
+    assert [n.value for n in extract_numbers("model 12abc, value 3.5")] == [3.5]

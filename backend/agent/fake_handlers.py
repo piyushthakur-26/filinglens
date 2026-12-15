@@ -132,6 +132,11 @@ def _narrative(claims: list[dict[str, Any]]) -> str:
 @register("answer")
 def answer(v: dict[str, Any]) -> dict[str, Any]:
     claims = [] if v["question_type"] == "explanation" else _metric_claims(v)
+    if not claims and v["question_type"] != "explanation" and not v.get("facts"):
+        # No structured facts (e.g. the SQL tool is switched off): read a number from the passages, like the
+        # naive baseline does.
+        read = baseline_answer({"question": v["question"], "evidence": v.get("evidence", [])})
+        claims = [c for c in read["claims"] if c.get("value") is not None]
     if not claims:
         claims = _reason_claims(v)
     if not claims:
@@ -179,3 +184,83 @@ def baseline_answer(v: dict[str, Any]) -> dict[str, Any]:
     value = numbers[0].value if numbers else None
     claim = {"text": best[1].replace(" | ", " "), "value": value, "unit": None, "sources": [best[2]]}
     return {"narrative": f"{claim['text']} [{best[2]}]", "claims": [claim], "insufficient": False}
+
+
+# ---- eval prompts (judges, golden-set drafting) --------------------------------------------------------------
+
+_MARKER = re.compile(r"\[\d+\]|\[[FCE]\d+\]")
+_UNIT_WORDS = {"crore", "lakh", "million", "billion", "thousand", "rupee", "rupees"}
+
+
+@register("judge_faithfulness")
+def judge_faithfulness(v: dict[str, Any]) -> dict[str, Any]:
+    """Supported = every number in the claim appears in some source, and most of its words do too."""
+    from backend.core.numbers import UNIT_SCALE
+
+    sources = [s["text"] for s in v["sources"]]
+    source_numbers = [n.value for text in sources for n in extract_numbers(text)]
+    source_words = set(lexical_tokens(" ".join(sources)))
+
+    def on_sources(value: float, unit: str | None) -> bool:
+        # a figure stated in crore may be printed in lakh/million on the page: try every scale
+        scales = [UNIT_SCALE[unit] / s for s in UNIT_SCALE.values()] if unit in UNIT_SCALE else [1.0]
+        return any(abs(value * k - b) <= max(0.011, abs(b) * 0.005) for k in scales for b in source_numbers)
+
+    verdicts = []
+    for i, claim in enumerate(v["claims"]):
+        text = _MARKER.sub("", claim)
+        numbers_ok = all(on_sources(n.value, n.unit) for n in extract_numbers(text))
+        words = {t for t in lexical_tokens(text) if len(t) > 3} - _UNIT_WORDS
+        overlap = len(words & source_words) / max(1, len(words))
+        verdicts.append(
+            {"claim": i, "supported": numbers_ok and overlap >= 0.3, "reason": f"overlap {overlap:.2f}"}
+        )
+    return {"verdicts": verdicts}
+
+
+@register("judge_explanation")
+def judge_explanation(v: dict[str, Any]) -> dict[str, Any]:
+    """Score by coverage of the key points (or of the reference's words when there are none)."""
+    answer = v["answer"].lower()
+    points = [p.lower() for p in v.get("key_points") or []]
+    if points:
+        covered = [p for p in points if p in answer]
+        coverage = len(covered) / len(points)
+        missing = [p for p in points if p not in covered]
+    else:
+        ref = {t for t in lexical_tokens(v["reference"]) if len(t) > 3}
+        coverage = len(ref & set(lexical_tokens(answer))) / max(1, len(ref))
+        missing = []
+    return {
+        "score": 1 + round(4 * coverage),
+        "missing": missing,
+        "errors": [],
+        "reason": f"coverage {coverage:.2f}",
+    }
+
+
+@register("golden_candidates")
+def golden_candidates(v: dict[str, Any]) -> dict[str, Any]:
+    """Lookup questions from statement rows on the page whose label maps to a known metric."""
+    from backend.core.metrics import match_label, metric_name
+    from backend.core.numbers import parse_number
+    from backend.ingestion.financials import statement_lines
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for line in statement_lines(v["text"]):
+        metric = match_label(line.label)
+        if not metric or metric in seen or not line.values or not line.years:
+            continue
+        value = parse_number(line.values[0])
+        if value is None:
+            continue
+        seen.add(metric)
+        year = line.years[0]
+        out.append({
+            "question": f"What was {v['company']}'s {metric_name(metric).lower()} in FY{year % 100:02d}?",
+            "answer": value, "answer_type": "number", "unit": None, "question_type": "lookup", "must_include": [],
+        })  # fmt: skip
+        if len(out) >= int(v.get("n", 3)):
+            break
+    return {"candidates": out}

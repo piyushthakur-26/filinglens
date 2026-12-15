@@ -9,7 +9,13 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 DATASET_DIR = Path(__file__).resolve().parent / "datasets"
-SUITES = {"smoke": "smoke.jsonl", "india": "india_golden.jsonl", "financebench": "financebench.jsonl"}
+ROOT = DATASET_DIR.parents[1]
+SUITES: dict[str, Path] = {
+    "smoke": DATASET_DIR / "smoke.jsonl",  # fixture reports, CI gate
+    "india": DATASET_DIR / "india_golden.jsonl",  # human-reviewed questions over real Indian annual reports
+    # converted from FinanceBench by `python -m evals.financebench` (CC-BY-NC, not redistributed: git-ignored)
+    "financebench": ROOT / "data" / "financebench" / "suite.jsonl",
+}
 
 
 class GoldPage(BaseModel):
@@ -46,7 +52,7 @@ class GoldenItem(BaseModel):
 
 
 def load_suite(suite: str, path: Path | None = None) -> list[GoldenItem]:
-    file = path or DATASET_DIR / SUITES[suite]
+    file = path or SUITES[suite]
     if not file.exists():
         return []
     return [

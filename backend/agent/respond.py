@@ -244,6 +244,8 @@ def build_response(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
                 "id": x.id,
                 "label": _doc_label(x.company, x.doc_type, x.fiscal_year, x.page),
                 "document_id": x.document_id,
+                "ticker": x.ticker,
+                "fiscal_year": x.fiscal_year,
                 "page": x.page,
                 "content": x.content[:800],
                 "used": x.id in used,
@@ -252,5 +254,20 @@ def build_response(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
             for x in evidence[:12]
         ],
         insufficient=draft.insufficient,
+        retrieved=_retrieved_pages(facts, evidence),
     )
     return base
+
+
+def _retrieved_pages(facts: list[Fact], evidence: list[Evidence]) -> list[dict[str, Any]]:
+    """Pages the agent looked at, in order: SQL-fact source pages first, then search results (for evals)."""
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, int, int]] = set()
+    keys = [(f.ticker, f.doc_year, f.source_page) for f in facts] + [
+        (x.ticker, x.fiscal_year, x.page) for x in evidence
+    ]
+    for key in keys:
+        if key not in seen:
+            seen.add(key)
+            out.append({"ticker": key[0], "fiscal_year": key[1], "page": key[2]})
+    return out

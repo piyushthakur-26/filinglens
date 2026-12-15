@@ -1,0 +1,106 @@
+name: Evals
+
+# Smoke suite on every PR: fixture reports + offline FakeLLM, no keys. Fails if accuracy, numeric accuracy,
+# refusal accuracy, citation precision, Hit@5 or faithfulness drops > 5 points vs the committed baseline
+# (evals/results/baseline_smoke_agent_full.json).
+# Full suites (real reports + Gemini/Groq) run manually with repository secrets.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite for the full run"
+        type: choice
+        options: [india, financebench]
+        default: india
+      ablation:
+        description: "Run the full ablation (6 configs) instead of the agent only"
+        type: boolean
+        default: false
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/filinglens
+  READER_DATABASE_URL: postgresql://filinglens_reader:reader_password@localhost:5432/filinglens
+
+jobs:
+  smoke:
+    name: Smoke eval gate (offline)
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: fake
+      EMBEDDER: hash
+      RERANKER: overlap
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: filinglens
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Migrate + ingest fixture reports
+        run: |
+          uv run alembic -c backend/db/alembic.ini upgrade head
+          uv run python scripts/make_fixture_pdfs.py --out data/fixtures
+          uv run python -m backend.ingestion.cli --manifest data/fixtures/manifest.yaml --pdf-dir data/fixtures
+      - name: Smoke eval (gate)
+        run: uv run python -m evals.run --suite smoke --pipeline agent --gate --results-dir evals/results
+      - name: Verifier ablation with injected hallucinations
+        run: uv run python -m evals.run --suite smoke --config agent_full --hallucinate 0.4 --no-judge --quiet --results-dir /tmp/evals
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-eval
+          path: evals/results/LATEST.md
+
+  full:
+    name: Full eval (${{ inputs.suite }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LLM_PROVIDER: auto
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      EMBEDDER: fastembed
+      RERANKER: fastembed
+      # Full runs read an already-ingested database (Neon), e.g. the production one through a read-only role.
+      DATABASE_URL: ${{ secrets.EVAL_DATABASE_URL }}
+      READER_DATABASE_URL: ${{ secrets.EVAL_READER_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: eval-cache-${{ inputs.suite }}-${{ hashFiles('backend/agent/prompts/**') }}
+          restore-keys: eval-cache-${{ inputs.suite }}-
+      - name: Run
+        run: |
+          if [ "${{ inputs.ablation }}" = "true" ]; then
+            uv run python -m evals.run --suite ${{ inputs.suite }} --ablation --judge-provider groq --sleep 2
+          else
+            uv run python -m evals.run --suite ${{ inputs.suite }} --pipeline agent --judge-provider groq --sleep 2
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-eval-${{ inputs.suite }}
+          path: evals/results/

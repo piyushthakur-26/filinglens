@@ -46,3 +46,6 @@ next-env.d.ts
 .DS_Store
 .idea/
 .vscode/
+
+# eval drafts (regenerable) and LLM response cache
+evals/datasets/candidates.jsonl

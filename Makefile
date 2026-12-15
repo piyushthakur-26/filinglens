@@ -8,7 +8,7 @@ HAS_DOCKER := $(shell command -v docker >/dev/null 2>&1 && docker info >/dev/nul
 
 .DEFAULT_GOAL := help
 .PHONY: help setup db db-local db-stop migrate fixtures ingest ingest-fixtures test test-unit cov lint fmt typecheck \
-        eval-smoke eval-full ablation dev api web e2e mcp docker-build clean
+        eval-smoke eval-full ablation golden review dev api web e2e mcp docker-build clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -74,16 +74,24 @@ fmt: ## Auto-format
 typecheck: ## mypy (strict) on backend/
 	$(UV) run mypy
 
-eval-smoke: ## Smoke eval on fixtures with the offline FakeLLM (what CI runs)
+eval-smoke: ## Smoke eval on fixtures with the offline FakeLLM (what CI runs; fails on >5-pt regressions)
 	$(PY) -m evals.run --suite smoke --pipeline agent --gate
 
-eval-full: ## Full India + FinanceBench evals (needs API keys + real PDFs)
-	$(PY) -m evals.run --suite india --pipeline agent
-	$(PY) -m evals.run --suite india --pipeline baseline
-	$(PY) -m evals.run --suite financebench --pipeline agent
+eval-full: ## Full India + FinanceBench evals (needs API keys + ingested real reports)
+	$(PY) -m evals.run --suite india --pipeline agent --judge-provider groq --sleep 2
+	$(PY) -m evals.run --suite india --pipeline baseline --judge-provider groq --sleep 2
+	$(PY) -m evals.financebench && $(PY) -m evals.run --suite financebench --pipeline agent --sleep 2
 
-ablation: ## Retrieval ablation (BM25/vector/hybrid/rerank) on the golden set
+ablation: ## Retrieval ablation + pipeline ablation (naive RAG -> full agent), clean and with injected hallucinations
 	$(PY) -m evals.retrieval_ablation --suite smoke
+	$(PY) -m evals.run --suite smoke --ablation --quiet
+	$(PY) -m evals.run --suite smoke --ablation --hallucinate 0.4 --quiet
+
+golden: ## Draft candidate golden questions from the India corpus (then: make review)
+	$(PY) -m evals.build_golden --corpus india
+
+review: ## Accept / edit / reject candidate golden questions
+	$(PY) -m evals.review --show-page
 
 api: ## Run the FastAPI backend with reload
 	$(UV) run uvicorn backend.app.main:app --reload --port $${PORT:-8000}

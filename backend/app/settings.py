@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     agent_max_rewrites: int = 2
     agent_token_budget: int = 60_000
     agent_timeout_s: float = 90.0
+    # Ablation switches (evals): turn off the structured SQL tool / the deterministic verifier + repair loop.
+    agent_use_sql: bool = True
+    agent_verify: bool = True
 
     # API
     port: int = 8000
@@ -63,7 +66,7 @@ class Settings(BaseSettings):
     pdf_base_url: str = ""
     raw_pdf_dir: str = "data/raw"
     # Extra folders the PDF viewer may serve from (fixtures in dev/CI).
-    extra_pdf_dirs: str = "data/fixtures,data/financebench"
+    extra_pdf_dirs: str = "data/fixtures,data/financebench/pdfs"
     evals_results_dir: str = "evals/results"
 
     # Observability

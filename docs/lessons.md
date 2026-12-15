@@ -48,3 +48,24 @@ A running log of real problems hit while building FilingLens. The README summari
 - **Also:** the calculator stripped *all* commas to accept "1,000", which broke `round(x, 2)`; now only thousands
   separators (incl. Indian 1,53,670) are removed. And the number tolerance was 0.5% — loose enough to accept 8,941.5
   for 8,940 — tightened to float-noise level with explicit rounding rules.
+
+## 2026-12-16 — The verifier looked useless in the first ablation
+- **Symptom:** the smoke ablation showed "+ verifier" adding 0 points. True, but misleading: the offline FakeLLM never
+  invents numbers, so there was nothing to catch.
+- **Fix:** `evals/noise.py` injects the real failure mode (a drafted figure inflated by 8%) into a deterministic share
+  of answers, and the scorecard gained a **"confidently wrong"** column (answered, but wrong). With 40% injected
+  hallucinations: SQL-tool agent 13% confidently wrong → full agent 0%; the corrupted answers become honest
+  "couldn't verify" replies instead.
+- **Second bug found on the way:** the injection was keyed on the whole prompt text, which differs slightly between
+  configs, so different questions were corrupted per config — the comparison was unfair (accuracy *rose* with the
+  verifier). Keyed on the question only, configs now see identical corruptions.
+- **Lesson:** an ablation must hold the inputs fixed and must measure the failure the component exists to prevent.
+
+## 2026-12-16 — "0.40x" parsed as 0
+- **Symptom:** `extract_numbers("D/E 0.40x")` returned `0.0`. The "not followed by a letter" lookahead rejected "0.40"
+  and the regex backtracked to the prefix "0".
+- **Fix:** possessive quantifiers (no backtracking into a number) and an explicit allowance for a ratio "x" suffix.
+
+## 2026-12-16 — FinanceBench pages are 0-based
+- Matching FinanceBench `evidence_text` against our extracted AMD 10-K pages: evidence for `evidence_page_num` N is
+  always on our page N+1. The converter adds 1; a unit test pins it.
