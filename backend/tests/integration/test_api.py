@@ -174,8 +174,11 @@ def test_daily_cap_shows_demo_limit_but_cache_still_serves(test_db):
         )
 
 
-def test_usage_and_evals_endpoints(client):
+def test_usage_metrics_and_evals_endpoints(client):
     usage = client.get("/usage").json()
     assert usage["requests"] >= 1 and usage["request_cap"] == 500
-    assert client.get("/evals/latest").status_code in (200, 404)
+    metrics = client.get("/metrics").json()
+    assert metrics["counters"]["answers"] >= 1 and "p95" in metrics["latency_ms"]
+    latest = client.get("/evals/latest")
+    assert latest.status_code in (200, 404) and "live" in latest.json()
     assert client.get("/openapi.json").json()["info"]["title"] == "FilingLens API"

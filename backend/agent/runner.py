@@ -20,9 +20,10 @@ from backend.agent.tools import FinancialsTool
 from backend.app.settings import Settings
 from backend.core.fiscal import fy_label
 from backend.core.metrics import metric_name
+from backend.core.tracing import Tracer, get_tracer
 from backend.db.repo import CompanyDirectory, PageStore
 from backend.llm.base import LLMProvider
-from backend.llm.chain import MeteredLLM, UsageMeter
+from backend.llm.chain import MeteredLLM, TracedLLM, UsageMeter
 from backend.llm.factory import build_llm
 from backend.llm.fake import FakeLLM
 from backend.retrieval.models import get_embedder, get_reranker
@@ -107,6 +108,7 @@ class AgentRunner:
         self.checkpointer = checkpointer
         self.corpora = corpora if corpora is not None else settings.corpus_list
         self.financials = FinancialsTool(settings.effective_reader_url, settings.sql_statement_timeout_ms)
+        self.tracer: Tracer = get_tracer(settings)
 
     @classmethod
     def from_settings(
@@ -127,27 +129,45 @@ class AgentRunner:
         llm: LLMProvider | None = None,
     ) -> Iterator[dict[str, Any]]:
         start = time.perf_counter()
+        thread_id = thread_id or str(uuid.uuid4())
         meter = UsageMeter(self.settings.agent_token_budget)
-        metered = MeteredLLM(llm or build_llm(self.settings), meter)
+        trace = self.tracer.request("ask", session_id=thread_id, input={"question": question, "filters": filters or {}},
+                                    tags=[f"pipeline:{self.settings.pipeline_version}", f"llm:{self.settings.llm_provider}"])  # fmt: skip
+        inner = llm or build_llm(self.settings)
+        metered = MeteredLLM(TracedLLM(inner, trace) if self.tracer.enabled else inner, meter)
         deps = AgentDeps(self.settings, metered, self.retriever, self.financials, self.directory, self.pages,
-                         self.corpora)  # fmt: skip
+                         self.corpora, trace=trace)  # fmt: skip
         graph = build_graph(deps, self.checkpointer)
         config: dict[str, Any] = {
-            "configurable": {"thread_id": thread_id or str(uuid.uuid4())},
+            "configurable": {"thread_id": thread_id},
             "recursion_limit": self.settings.agent_max_steps * 3,
         }
         response: dict[str, Any] | None = None
-        for chunk in graph.stream(new_turn(question, filters), config, stream_mode="updates"):
-            for node, update in chunk.items():
-                yield from step_events(node, update)
-                if node == "finalize" and update:
-                    response = update.get("response")
+        try:
+            for chunk in graph.stream(new_turn(question, filters), config, stream_mode="updates"):
+                for node, update in chunk.items():
+                    yield from step_events(node, update)
+                    if node == "finalize" and update:
+                        response = update.get("response")
+        except GeneratorExit:  # the client went away mid-answer
+            trace.end(metadata={"cancelled": True}, level="WARNING")
+            raise
+        except Exception as err:
+            trace.end(metadata={"error": f"{type(err).__name__}: {err}"[:500]}, level="ERROR")
+            raise
         if response is None:  # should not happen: finalize always runs
             response = {"answer": "Something went wrong.", "refusal": {"kind": "error"}}
         response["usage"] = meter.summary()
         response["latency_ms"] = round((time.perf_counter() - start) * 1000)
         response["model"] = ", ".join(meter.summary()["models"]) or metered.model
-        response["thread_id"] = config["configurable"]["thread_id"]
+        response["thread_id"] = thread_id
+        response["trace_id"] = trace.trace_id
+        trace.end(
+            output={"answer": response.get("answer"), "citations": [c.get("label") for c in response.get("citations", [])]},
+            metadata={"verification": (response.get("verification") or {}).get("status"),
+                      "refusal": (response.get("refusal") or {}).get("kind"), "usage": response["usage"],
+                      "latency_ms": response["latency_ms"]},
+        )  # fmt: skip
         yield {
             "type": "step",
             "node": "done",

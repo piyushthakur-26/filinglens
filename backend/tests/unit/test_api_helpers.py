@@ -41,3 +41,19 @@ def test_filters_are_normalised():
     f = AskFilters(tickers=[" infy ", "INFY", ""], fiscal_years=[2025, 2024, 1800])
     assert f.as_dict() == {"tickers": ["INFY"], "years": [2024, 2025]}
     assert AskFilters().as_dict() == {}
+
+
+def test_live_metrics_snapshot():
+    from backend.app.metrics import LiveMetrics
+
+    live = LiveMetrics()
+    for ms in (100, 200, 300, 400):
+        live.record_answer({"latency_ms": ms, "usage": {"cost_usd": 0.001}, "verification": {"status": "verified"}},
+                           cached=False)  # fmt: skip
+    live.record_answer({"refusal": {"kind": "advice"}, "latency_ms": 5}, cached=False)
+    live.record_answer({}, cached=True)
+    live.record("rate_limited")
+    snap = live.snapshot()
+    assert snap["counters"] == {"answers": 6, "cache_hits": 1, "rate_limited": 1}
+    assert snap["cache_hit_rate"] == round(1 / 6, 3) and snap["verified_rate"] == 1.0
+    assert snap["refusals"] == {"advice": 1} and snap["latency_ms"]["p50"] == 200

@@ -37,6 +37,7 @@ from sse_starlette import EventSourceResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from backend.agent.runner import AgentRunner
+from backend.app.metrics import LiveMetrics
 from backend.app.observability import RequestContextMiddleware, configure_logging, request_id_var
 from backend.app.schemas import AskRequest, CompanyOut, FeedbackRequest, HealthOut, PageOut
 from backend.app.settings import Settings, get_settings
@@ -104,6 +105,7 @@ class AppServices:
         self.settings = settings
         self.runner = runner
         self.checkpoint_pool = checkpoint_pool
+        self.metrics = LiveMetrics()
 
 
 def _open_services(settings: Settings) -> AppServices:
@@ -136,10 +138,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         services = await run_in_threadpool(_open_services, settings)
         app.state.services = services
-        log.info("startup", extra={"llm_provider": settings.llm_provider, "embedder": settings.embedder_id})
+        log.info("startup", extra={"llm_provider": settings.llm_provider, "embedder": settings.embedder_id,
+                                   "tracing": services.runner.tracer.enabled})  # fmt: skip
         try:
             yield
         finally:
+            services.runner.tracer.shutdown()  # flush pending Langfuse spans
             if services.checkpoint_pool is not None:
                 services.checkpoint_pool.close()
             close_pools()
@@ -169,6 +173,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(RateLimitExceeded)
     async def _rate_limited(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+        svc = getattr(request.app.state, "services", None)
+        if svc is not None:
+            svc.metrics.record("rate_limited")
         return JSONResponse(
             {"error": "rate_limited", "message": RATE_LIMIT_MESSAGE, "request_id": request_id_var.get()},
             status_code=429,
@@ -222,13 +229,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             cached = repo.cache_get(settings.database_url, key)
             if cached is not None:
                 runner.remember(thread_id, verdict.question, cached)
-                cached.update({"cached": True, "thread_id": thread_id, "request_id": request_id})
+                cached.update(
+                    {"cached": True, "thread_id": thread_id, "request_id": request_id, "trace_id": None}
+                )
+                svc.metrics.record_answer(cached, cached=True)
                 yield {"type": "step", "node": "cache", "label": "Answered from cache",
                        "detail": "same question asked recently"}  # fmt: skip
                 yield {"type": "final", "response": cached}
                 return
 
         if verdict.ok and _over_daily_cap(byo_key):
+            svc.metrics.record("demo_limit")
             yield {"type": "limit", "message": DEMO_LIMIT_MESSAGE}
             return
 
@@ -246,6 +257,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 response.update({"cached": False, "request_id": request_id})
             yield event
 
+        if response:
+            svc.metrics.record_answer(response, cached=False)
         usage = response.get("usage") or {}
         if usage.get("llm_calls"):
             tokens = int(usage.get("input_tokens", 0)) + int(usage.get("output_tokens", 0))
@@ -264,6 +277,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "refusal": (response.get("refusal") or {}).get("kind"),
                 "latency_ms": response.get("latency_ms"),
                 "llm_calls": usage.get("llm_calls"),
+                "trace_id": response.get("trace_id"),
             },
         )
 
@@ -409,12 +423,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "llm_provider": settings.llm_provider,
         }
 
-    @app.get("/evals/latest", summary="Latest eval scorecard")
-    async def evals_latest() -> Any:
+    @app.get("/metrics", summary="Live service metrics (this instance, since start)")
+    async def metrics(request: Request) -> dict[str, Any]:
+        return services(request).metrics.snapshot()
+
+    @app.get("/evals/latest", summary="Latest eval scorecard + live metrics")
+    async def evals_latest(request: Request) -> Any:
         path = Path(settings.evals_results_dir) / "LATEST.json"
+        live = services(request).metrics.snapshot()
         if not path.is_file():
-            return JSONResponse({"available": False, "message": "No eval results yet."}, status_code=404)
-        return json.loads(path.read_text(encoding="utf-8"))
+            return JSONResponse(
+                {"available": False, "message": "No eval results yet.", "live": live}, status_code=404
+            )
+        return {**json.loads(path.read_text(encoding="utf-8")), "available": True, "live": live}
 
     @app.get("/health", response_model=HealthOut, summary="Liveness and database connectivity")
     async def health() -> JSONResponse:

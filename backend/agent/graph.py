@@ -40,6 +40,7 @@ from backend.agent.verify import Verifier
 from backend.app.settings import Settings
 from backend.core.fiscal import fy_label
 from backend.core.metrics import BASE_METRICS, DERIVED_METRICS, metric_name, search_terms
+from backend.core.tracing import NOOP_TRACE, RequestTrace, SpanType
 from backend.db.repo import CompanyDirectory, PageStore
 from backend.guardrails.checks import check_input, refusal_message, sanitize_document_text
 from backend.llm.base import BudgetExceededError, LLMError, LLMProvider, complete_structured
@@ -75,6 +76,7 @@ class AgentDeps:
     pages: PageStore
     corpora: tuple[str, ...] = ()
     started_at: float = field(default_factory=time.monotonic)
+    trace: RequestTrace = NOOP_TRACE
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -126,6 +128,30 @@ def _steps(state: AgentState) -> int:
 # --------------------------------------------------------------------------------------------------------------
 # graph
 # --------------------------------------------------------------------------------------------------------------
+
+
+_TRACE_KEYS = (
+    "blocked",
+    "error",
+    "question_type",
+    "entities",
+    "sub_questions",
+    "grade",
+    "verification",
+    "draft",
+)
+
+
+def _trace_view(update: dict[str, Any] | None) -> dict[str, Any]:
+    """What a node decided, without the bulky evidence/fact lists (those appear as tool spans)."""
+    update = update or {}
+    view = {k: update[k] for k in _TRACE_KEYS if update.get(k)}
+    for k in ("evidence", "facts", "calculations"):
+        if k in update:
+            view[f"{k}_count"] = len(update[k])
+    if update.get("response"):
+        view["answer"] = str(update["response"].get("answer", ""))[:2000]
+    return view
 
 
 def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None = None) -> Any:
@@ -256,11 +282,13 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
             metrics = sorted({m for _, m, _ in todo})
             args: dict[str, Any] = {"tickers": tickers, "years": years, "metrics": metrics, "scope": e.scope}
             start = time.perf_counter()
-            try:
-                rows = deps.financials.query(tickers, years, metrics, e.scope)
-                error = None
-            except Exception as err:  # tool failure is reported, the agent falls back to document search
-                rows, error = [], str(err)[:200]
+            with deps.trace.span("query_financials", as_type="tool", input=args) as span:
+                try:
+                    rows = deps.financials.query(tickers, years, metrics, e.scope)
+                    error = None
+                except Exception as err:  # tool failure is reported, the agent falls back to document search
+                    rows, error = [], str(err)[:200]
+                span.update(output={"rows": len(rows), "error": error})
             calls.append(ToolCall("query_financials", args, f"{len(rows)} rows", (time.perf_counter() - start) * 1000,
                                   error).as_dict())  # fmt: skip
             for r in rows:
@@ -292,7 +320,10 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
                     refs[var] = by_key[(s.ticker, m, y)].id
                 start = time.perf_counter()
                 try:
-                    result = evaluate(d.formula, variables)
+                    with deps.trace.span("calculator", as_type="tool",
+                                         input={"expression": d.formula, "variables": variables}) as span:  # fmt: skip
+                        result = evaluate(d.formula, variables)
+                        span.update(output=result)
                     calcs.append(Calculation(id=f"C{len(calcs) + 1}", ticker=s.ticker, company=s.company or s.ticker,
                                              fiscal_year=s.fiscal_year, metric=s.metric, expression=d.formula,
                                              inputs=refs, values=variables, result=result, unit=d.unit))  # fmt: skip
@@ -313,7 +344,14 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
                     tickers=(s.ticker,) if s.ticker else (), fiscal_years=(s.fiscal_year,) if s.fiscal_year else (),
                     corpora=deps.corpora,
                 )  # fmt: skip
-                results, call = timed_search(deps.retriever, query, filters, k)
+                with deps.trace.span("search_documents", as_type="retriever",
+                                     input={"query": query, "tickers": filters.tickers, "years": filters.fiscal_years, "k": k}) as span:  # fmt: skip
+                    results, call = timed_search(deps.retriever, query, filters, k)
+                    span.update(
+                        output=[
+                            f"{h.ticker} FY{h.fiscal_year % 100} p.{h.page} ({h.score:.3f})" for h in results
+                        ]
+                    )
                 calls.append(call.as_dict())
                 for hit in results:
                     if hit.chunk_id in seen_chunks:
@@ -475,6 +513,24 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
         wrapper.__name__ = fn.__name__
         return wrapper
 
+    # ---- tracing wrapper: one span per node, with a compact view of what the node decided ------------------
+    def traced(
+        name: str, fn: Callable[[AgentState], dict[str, Any]]
+    ) -> Callable[[AgentState], dict[str, Any]]:
+        as_type: SpanType = "guardrail" if name in ("input_guard", "verify") else "chain"
+
+        def wrapper(state: AgentState) -> dict[str, Any]:
+            node_input = (
+                {"question": state.get("question")} if name in ("input_guard", "understand") else None
+            )
+            with deps.trace.span(name, as_type=as_type, input=node_input) as span:
+                update = fn(state)
+                span.update(output=_trace_view(update))
+                return update
+
+        wrapper.__name__ = fn.__name__
+        return wrapper
+
     # ---- routing --------------------------------------------------------------------------------------------
     def after_guard(state: AgentState) -> str:
         return "finalize" if state.get("blocked") or state.get("error") else "understand"
@@ -509,8 +565,8 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any] | None =
         ("grade_evidence", grade_evidence), ("rewrite_query", rewrite_query), ("answer", answer),
         ("verify", verify), ("repair", repair),
     ]:  # fmt: skip
-        g.add_node(name, guarded(fn))
-    g.add_node("finalize", finalize)
+        g.add_node(name, guarded(traced(name, fn)))
+    g.add_node("finalize", traced("finalize", finalize))
     g.add_edge(START, "input_guard")
     g.add_conditional_edges("input_guard", after_guard, ["understand", "finalize"])
     g.add_conditional_edges("understand", after_understand, ["plan", "finalize"])

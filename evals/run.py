@@ -301,6 +301,8 @@ def run_config(
                   file=sys.stderr)  # fmt: skip
         if sleep_s:
             time.sleep(sleep_s)
+    if pipeline.runner is not None:
+        pipeline.runner.tracer.flush()
     return {
         "meta": {
             "date": date.today().isoformat(),

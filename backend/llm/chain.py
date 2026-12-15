@@ -8,6 +8,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from backend.core.tracing import RequestTrace
 from backend.llm.base import (
     BudgetExceededError,
     LLMError,
@@ -119,3 +120,33 @@ class MeteredLLM:
         response = self.inner.complete(prompt, json_schema=json_schema)
         self.meter.record(response.usage)
         return response
+
+
+class TracedLLM:
+    """Wraps a provider: records each call as a Langfuse generation (prompt, output, model, tokens, cost)."""
+
+    def __init__(self, inner: LLMProvider, trace: RequestTrace) -> None:
+        self.inner = inner
+        self.trace = trace
+        self.name = inner.name
+
+    @property
+    def model(self) -> str:
+        return self.inner.model
+
+    def complete(self, prompt: RenderedPrompt, *, json_schema: dict[str, Any] | None = None) -> LLMResponse:
+        with self.trace.span(
+            f"llm:{prompt.prompt_id}",
+            as_type="generation",
+            input={"system": prompt.system[:4000], "user": prompt.user[:12000]},
+            metadata={"prompt_id": prompt.prompt_id, "prompt_version": prompt.version},
+        ) as span:
+            response = self.inner.complete(prompt, json_schema=json_schema)
+            usage = response.usage
+            span.update(
+                output=response.text[:12000],
+                model=f"{usage.provider}:{usage.model}",
+                usage_details={"input": usage.input_tokens, "output": usage.output_tokens},
+                cost_details={"total": estimate_cost_usd(usage)},
+            )
+            return response
