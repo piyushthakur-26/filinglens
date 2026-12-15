@@ -155,7 +155,7 @@ def upgrade() -> None:
         END
         $$;
         GRANT USAGE ON SCHEMA public TO filinglens_reader;
-        GRANT SELECT ON financials, companies TO filinglens_reader;
+        GRANT SELECT ON financials, companies, documents TO filinglens_reader;
         ALTER ROLE filinglens_reader SET statement_timeout = '3s';
         ALTER ROLE filinglens_reader SET default_transaction_read_only = on;
         """
@@ -165,7 +165,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.execute(
         """
-        REVOKE ALL ON financials, companies FROM filinglens_reader;
+        REVOKE ALL ON financials, companies, documents FROM filinglens_reader;
         DROP TABLE IF EXISTS usage_daily, feedback, answer_cache, financials, chunks, pages, documents,
             companies, app_meta CASCADE;
         """

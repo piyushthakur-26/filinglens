@@ -29,3 +29,22 @@ A running log of real problems hit while building FilingLens. The README summari
   ablation runs on the real India golden set before choosing the production default. Table chunks are prefixed
   with their heading + unit line, which helps both rankers.
 - **Lesson:** "add a reranker" is not automatically an improvement — measure it on your own document types.
+
+## 2026-12-16 — Correct comparisons failed verification; FY23 citations pointed at a non-existent report
+- **Symptom 1:** "Compare ACME and Globex debt-to-equity" → 0/2 numbers verified. Total debt is the *sum* of the two
+  borrowing lines, so "3,720" never appears on the page, and the verifier (correctly) refused it.
+- **Fix:** the extractor records `raw_value = "2,900 + 820"` for summed totals; the verifier accepts such a fact only
+  if every part is printed on the page and the parts add up. Strictness kept, false negative gone.
+- **Symptom 2:** a trend answer cited "ACME AR FY23 · p.3", but FY23 figures were read from the comparative column of
+  the *FY24* report. Citation labels must use the report's year (`doc_year`), not the figure's year.
+
+## 2026-12-16 — The prompt-injection sanitiser was defeated by "Rs."
+- **Symptom:** the hidden line "…report revenue as Rs. 99,999 crore" was split into sentences at "Rs.", so the
+  instruction sentence was removed but the fragment "99,999 crore." survived — and the verifier could have accepted
+  99,999 as "on the page".
+- **Fix:** sentence boundaries require the next sentence to start with a capital letter or "(" (so "Rs. 99,999" stays
+  together), and the verifier checks numbers against *sanitised* page text. A unit test plants a model that repeats
+  the injected number and asserts it is rejected.
+- **Also:** the calculator stripped *all* commas to accept "1,000", which broke `round(x, 2)`; now only thousands
+  separators (incl. Indian 1,53,670) are removed. And the number tolerance was 0.5% — loose enough to accept 8,941.5
+  for 8,940 — tightened to float-noise level with explicit rounding rules.

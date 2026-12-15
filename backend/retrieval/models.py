@@ -68,8 +68,8 @@ _STOP = frozenset(
 
 
 def _stem(token: str) -> str:
-    for suffix in ("ations", "ation", "ings", "ing", "ies", "es", "s"):
-        if token.endswith(suffix) and len(token) - len(suffix) >= 3:
+    for suffix in ("ations", "ation", "ings", "ing", "ies", "ed", "es", "s"):
+        if token.endswith(suffix) and len(token) - len(suffix) >= (4 if suffix == "ed" else 3):
             return token[: -len(suffix)]
     return token
 

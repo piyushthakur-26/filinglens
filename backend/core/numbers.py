@@ -138,8 +138,10 @@ def convert(value: float, from_unit: str, to_unit: str) -> float:
     return value * UNIT_SCALE[from_unit] / UNIT_SCALE[to_unit]
 
 
-def close_enough(a: float, b: float, rel_tol: float = 0.005, abs_tol: float = 0.011) -> bool:
-    """Equality for reported figures: tolerate rounding (12,450 vs 12,449.6; 43.58 vs 43.575)."""
+def close_enough(a: float, b: float, rel_tol: float = 5e-5, abs_tol: float = 0.011) -> bool:
+    """Equality for reported figures. Tight on purpose (8,941.5 != 8,940): it absorbs float noise from unit
+    conversion and 2-decimal rounding (43.58 vs 43.575), not approximation. Rounding of derived numbers is handled
+    explicitly by the verifier; the ±1% answer tolerance lives in the eval scorer."""
     return abs(a - b) <= max(abs_tol, rel_tol * max(abs(a), abs(b)))
 
 

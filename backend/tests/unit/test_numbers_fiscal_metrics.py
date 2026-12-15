@@ -48,6 +48,7 @@ def test_units_and_conversion():
 def test_close_enough_and_formatting():
     assert close_enough(43.575, 43.58)
     assert close_enough(12450, 12449.6)
+    assert not close_enough(8940, 8941.5)
     assert not close_enough(12450, 12600)
     assert format_indian(153670) == "1,53,670"
     assert format_indian(1234567.5, 2) == "12,34,567.50"
