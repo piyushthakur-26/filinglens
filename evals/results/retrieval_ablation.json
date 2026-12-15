@@ -1,0 +1,69 @@
+{
+  "suite": "smoke",
+  "n_questions": 15,
+  "embedder": "hash-v1-384",
+  "reranker": "overlap",
+  "date": "2026-12-15",
+  "results": {
+    "keyword (FTS)": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.662,
+      "lookup:hit@5": 1.0,
+      "lookup:mrr": 0.79,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.433,
+      "comparison:hit@5": 0.5,
+      "comparison:mrr": 0.333,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "vector": {
+      "all:hit@5": 0.733,
+      "all:mrr": 0.377,
+      "lookup:hit@5": 0.714,
+      "lookup:mrr": 0.387,
+      "calculation:hit@5": 0.5,
+      "calculation:mrr": 0.23,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.267,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 0.75
+    },
+    "hybrid (RRF)": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.497,
+      "lookup:hit@5": 1.0,
+      "lookup:mrr": 0.5,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.321,
+      "comparison:hit@5": 0.5,
+      "comparison:mrr": 0.333,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "hybrid + rerank": {
+      "all:hit@5": 1.0,
+      "all:mrr": 0.833,
+      "lookup:hit@5": 1.0,
+      "lookup:mrr": 1.0,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.5,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.75,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "hybrid + rerank + filters": {
+      "all:hit@5": 1.0,
+      "all:mrr": 0.839,
+      "lookup:hit@5": 1.0,
+      "lookup:mrr": 1.0,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.521,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.75,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    }
+  }
+}

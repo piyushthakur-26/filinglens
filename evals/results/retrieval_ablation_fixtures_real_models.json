@@ -1,0 +1,69 @@
+{
+  "suite": "smoke",
+  "n_questions": 15,
+  "embedder": "fastembed:BAAI/bge-small-en-v1.5",
+  "reranker": "cross-encoder:Xenova/ms-marco-MiniLM-L-6-v2",
+  "date": "2026-12-15",
+  "results": {
+    "keyword (FTS)": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.662,
+      "lookup:hit@5": 1.0,
+      "lookup:mrr": 0.79,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.433,
+      "comparison:hit@5": 0.5,
+      "comparison:mrr": 0.333,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "vector": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.804,
+      "lookup:hit@5": 0.857,
+      "lookup:mrr": 0.881,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.6,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.75,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "hybrid (RRF)": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.808,
+      "lookup:hit@5": 0.857,
+      "lookup:mrr": 0.881,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.613,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.75,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "hybrid + rerank": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.688,
+      "lookup:hit@5": 0.857,
+      "lookup:mrr": 0.738,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.487,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.6,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    },
+    "hybrid + rerank + filters": {
+      "all:hit@5": 0.933,
+      "all:mrr": 0.691,
+      "lookup:hit@5": 0.857,
+      "lookup:mrr": 0.738,
+      "calculation:hit@5": 1.0,
+      "calculation:mrr": 0.5,
+      "comparison:hit@5": 1.0,
+      "comparison:mrr": 0.6,
+      "explanation:hit@5": 1.0,
+      "explanation:mrr": 1.0
+    }
+  }
+}

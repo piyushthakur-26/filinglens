@@ -5,21 +5,22 @@ from __future__ import annotations
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Any
 
 import psycopg
 from pgvector.psycopg import register_vector
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-_pools: dict[str, ConnectionPool[psycopg.Connection[dict[str, object]]]] = {}
+_pools: dict[str, ConnectionPool[psycopg.Connection[dict[str, Any]]]] = {}
 _lock = threading.Lock()
 
 
-def _configure(conn: psycopg.Connection[dict[str, object]]) -> None:
+def _configure(conn: psycopg.Connection[dict[str, Any]]) -> None:
     register_vector(conn)
 
 
-def get_pool(dsn: str, *, max_size: int = 10) -> ConnectionPool[psycopg.Connection[dict[str, object]]]:
+def get_pool(dsn: str, *, max_size: int = 10) -> ConnectionPool[psycopg.Connection[dict[str, Any]]]:
     with _lock:
         pool = _pools.get(dsn)
         if pool is None:
@@ -37,7 +38,7 @@ def get_pool(dsn: str, *, max_size: int = 10) -> ConnectionPool[psycopg.Connecti
 
 
 @contextmanager
-def connection(dsn: str) -> Iterator[psycopg.Connection[dict[str, object]]]:
+def connection(dsn: str) -> Iterator[psycopg.Connection[dict[str, Any]]]:
     """Borrow a pooled connection; commits on success, rolls back on error."""
     with get_pool(dsn).connection() as conn:
         yield conn

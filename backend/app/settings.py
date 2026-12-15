@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     model_cache_dir: str | None = None
     retrieval_candidates: int = 30
+    # Corpora the agent searches by default (FinanceBench evals pass their own).
+    search_corpora: str = "india,fixture"
     rrf_k: int = 60
 
     # Agent
@@ -66,6 +68,10 @@ class Settings(BaseSettings):
     pipeline_version: str = Field(
         default="2026.12", description="Bumped when answers would change; keys the cache."
     )
+
+    @property
+    def corpus_list(self) -> tuple[str, ...]:
+        return tuple(c.strip() for c in self.search_corpora.split(",") if c.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:

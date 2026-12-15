@@ -90,14 +90,14 @@ def write_chunks(
     with conn.cursor() as cur:
         cur.executemany(
             """
-            INSERT INTO chunks (document_id, chunk_index, page_start, page_end, section, is_table, content,
+            INSERT INTO chunks (document_id, chunk_index, page_start, page_end, header, section, is_table, content,
                                 content_hash, token_count, ticker, fiscal_year, doc_type, corpus, embedding)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (document_id, content_hash) DO NOTHING
             """,
             [
                 (
-                    document_id, c.chunk_index, c.page_no, c.page_no, c.section, c.is_table, c.content,
+                    document_id, c.chunk_index, c.page_no, c.page_no, meta["header"], c.section, c.is_table, c.content,
                     c.content_hash, c.token_count, meta["ticker"], meta["fiscal_year"], meta["doc_type"],
                     meta["corpus"], v,
                 )

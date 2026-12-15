@@ -67,7 +67,12 @@ def ingest_report(
 
     parsed = parser.parse(path)
     chunks = chunk_document(parsed)
-    vectors = embedder.embed_documents([f"{c.section or ''}\n{c.content}" for c in chunks])
+    company = entry.get("company") or entry["ticker"]
+    doc_type = entry.get("doc_type", "annual_report").replace("_", " ")
+    header = (
+        f"{company} ({entry['ticker']}) {doc_type} FY{str(entry['fiscal_year'])[-2:]} {entry['fiscal_year']}"
+    )
+    vectors = embedder.embed_documents([f"{header}\n{c.section or ''}\n{c.content}" for c in chunks])
     rows = extract_document(parsed, entry["ticker"], int(entry["fiscal_year"]), corpus=corpus, llm=llm)
     first_units = next((u for p in parsed.pages if (u := detect_page_units(p.text))), [])
     meta = {
@@ -80,6 +85,7 @@ def ingest_report(
         "source_url": entry.get("source_url"),
         "file_name": entry["file"],
         "corpus": corpus,
+        "header": header,
     }
     with connection(settings.database_url) as conn, conn.transaction():
         doc_id = store.create_document(conn, meta, file_hash)

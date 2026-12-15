@@ -70,6 +70,7 @@ def upgrade() -> None:
             chunk_index  int  NOT NULL,
             page_start   int  NOT NULL,
             page_end     int  NOT NULL,
+            header       text NOT NULL DEFAULT '',  -- "ACME Ltd (ACME) annual report FY25": context for search
             section      text,
             is_table     boolean NOT NULL DEFAULT false,
             content      text NOT NULL,
@@ -82,7 +83,7 @@ def upgrade() -> None:
             corpus       text NOT NULL,
             embedding    vector({EMBEDDING_DIM}) NOT NULL,
             tsv          tsvector GENERATED ALWAYS AS (
-                             to_tsvector('english', coalesce(section, '') || ' ' || content)
+                             to_tsvector('english', header || ' ' || coalesce(section, '') || ' ' || content)
                          ) STORED,
             UNIQUE (document_id, content_hash)
         );

@@ -20,3 +20,12 @@ A running log of real problems hit while building FilingLens. The README summari
   net income (1,320), operating income (1,264), total assets (67,580), cash (4,835).
 - **Lesson:** fixtures you design yourself are too clean. Test the extractor on one messy real document early;
   for financial data, a missing value (agent falls back to document search) is far better than a wrong one.
+
+## 2026-12-16 — The cross-encoder reranker made retrieval *worse* on financial tables
+- **Symptom:** retrieval ablation on the fixture corpus with real models: hybrid RRF MRR 0.81, hybrid + MS-MARCO
+  MiniLM cross-encoder MRR 0.69. The reranker prefers prose that *talks about* revenue (chairman's letter) over the
+  markdown P&L table that *contains* it.
+- **Fix / decision:** keep the reranker pluggable (`RERANKER=fastembed|overlap|none`) and decide with data: the
+  ablation runs on the real India golden set before choosing the production default. Table chunks are prefixed
+  with their heading + unit line, which helps both rankers.
+- **Lesson:** "add a reranker" is not automatically an improvement — measure it on your own document types.
