@@ -1,0 +1,43 @@
+# Full local stack: Postgres+pgvector, FastAPI backend, Next.js frontend.
+# `make dev` runs this when Docker is available.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: filinglens
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/filinglens
+      READER_DATABASE_URL: postgresql://filinglens_reader:reader_password@db:5432/filinglens
+      CORS_ORIGINS: http://localhost:3000
+      PORT: "8000"
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./data/fixtures:/app/data/fixtures:ro
+
+  web:
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

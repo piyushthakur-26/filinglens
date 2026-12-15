@@ -1,0 +1,89 @@
+"""Application settings, loaded from environment variables (and `.env` in local development).
+
+Everything that differs between laptop, CI and Cloud Run lives here, so models, limits and
+providers are configuration changes rather than code changes.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Database
+    database_url: str = "postgresql://postgres:postgres@localhost:5432/filinglens"
+    reader_database_url: str | None = None
+    sql_statement_timeout_ms: int = 3000
+
+    # LLM
+    llm_provider: Literal["gemini", "groq", "fake", "auto"] = "fake"
+    llm_fallback_order: str = "gemini,groq"
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.8-flash"
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "openai/gpt-oss-120b"
+    llm_timeout_s: float = 45.0
+    llm_max_retries: int = 2
+
+    # Retrieval
+    embedder: Literal["fastembed", "hash"] = "hash"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dim: int = 384
+    reranker: Literal["fastembed", "overlap", "none"] = "overlap"
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    model_cache_dir: str | None = None
+    retrieval_candidates: int = 30
+    rrf_k: int = 60
+
+    # Agent
+    agent_max_steps: int = 12
+    agent_max_rewrites: int = 2
+    agent_token_budget: int = 60_000
+    agent_timeout_s: float = 90.0
+
+    # API
+    port: int = 8000
+    cors_origins: str = "http://localhost:3000"
+    rate_limit: str = "10/minute"
+    daily_budget_usd: float = 1.0
+    daily_request_cap: int = 500
+    max_question_chars: int = 1000
+    log_level: str = "INFO"
+    pdf_base_url: str = ""
+    raw_pdf_dir: str = "data/raw"
+
+    # Observability
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
+
+    pipeline_version: str = Field(
+        default="2026.12", description="Bumped when answers would change; keys the cache."
+    )
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def effective_reader_url(self) -> str:
+        """The read-only DSN for the SQL tool. Falls back to the main DSN in tests/local dev."""
+        return self.reader_database_url or self.database_url
+
+    @property
+    def embedder_id(self) -> str:
+        """Identity stored in the DB so ingestion and serving can never use different embedders."""
+        if self.embedder == "hash":
+            return f"hash-v1-{self.embedding_dim}"
+        return f"fastembed:{self.embedding_model}"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

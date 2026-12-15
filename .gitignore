@@ -1,0 +1,48 @@
+# Reference repos are studied locally and NEVER committed
+references/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data (PDFs are downloaded by the owner; FinanceBench is CC-BY-NC and not redistributed)
+data/raw/*
+!data/raw/.gitkeep
+data/financebench/
+data/fixtures/*.pdf
+!backend/tests/fixtures/pdfs/*.pdf
+.cache/
+evals/.cache/
+
+# Local Postgres cluster (used when Docker is not available)
+.pgdata/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
