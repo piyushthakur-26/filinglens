@@ -165,3 +165,22 @@ The fixture PDFs were tidy. Infosys, HDFC Bank and Maruti Suzuki FY25 (369, 590 
   fails, whatever else is cited. Narrative numbers on fact pages must equal a cited fact, calculation result or
   input. **Lesson:** "the number is on the page" proves the page *contains* it, not that it *means* what the
   sentence says. Comparative columns make that gap common in financial statements, not rare.
+
+## 2026-12-17 — Real chunks OOM-killed the API; batch size, not text length, was the cause
+- **Symptom:** minutes after the v1.1.0 deploy, a live question returned 502. Render's events showed
+  `oomKilled` at 512 Mi. Fixture data had peaked at ~335 MB.
+- **Cause:** measured per component. The cross-encoder's first inference on real chunks (which reach the
+  model's 512-token limit) grew RSS by ~175 MB with batches of 4 or 16. Truncating inputs didn't help; batch 1
+  added only ~40 MB. ONNX Runtime's arena reserves memory per padded batch shape and keeps it. Short fixture
+  chunks never triggered this.
+- **Fix:** rerank one pair at a time (`RERANK_BATCH = 1`): idle-to-peak growth went from ~200 MB to ~80 MB on
+  a five-question run, and it is no slower (1.87 s vs 2.03 s for 40 chunks, since nothing is padded).
+- **Lesson:** memory budgets measured on toy data are not budgets. Re-measure peak RSS whenever the data
+  changes shape, and look at the host's events (`oomKilled`), not just the 502.
+
+## 2026-12-17 — Eval runs share the demo's free LLM quota
+- Four 25-question eval runs plus debugging used Gemini Flash-Lite's whole free daily quota (500 requests) and
+  most of Groq's (100 requests/day for gpt-oss-120b). The live demo uses the same keys, so fresh questions
+  depended on Groq's last few dozen requests until the Pacific-midnight reset; cached examples kept working.
+- **Lesson:** run real-model evals with a separate key (or the bring-your-own-key path), or late in the quota
+  day, and keep `--sleep` and the LLM response cache on when re-running.

@@ -5,6 +5,11 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-17
+### Fixed
+- The API was OOM-killed on Render (512 MB) by the cross-encoder on full-length real chunks: ONNX Runtime's
+  arena grew ~175 MB per padded batch. Reranking one pair at a time adds ~40 MB and is no slower.
+
 ## [1.1.0] - 2026-12-17
 Real data: the public demo now runs on three real FY25 annual reports (Infosys, HDFC Bank, Maruti Suzuki)
 instead of the fictional ACME/Globex fixtures.

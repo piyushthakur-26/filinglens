@@ -150,6 +150,9 @@ class OverlapReranker:
         return scores
 
 
+RERANK_BATCH = 1
+
+
 class FastEmbedReranker:
     name = "cross-encoder"
 
@@ -160,7 +163,10 @@ class FastEmbedReranker:
         self.name = f"cross-encoder:{model_name}"
 
     def score(self, query: str, texts: list[str]) -> list[float]:
-        return [float(s) for s in self._model.rerank(query, texts, batch_size=16)]
+        # One pair at a time. With real annual-report chunks (up to the 512-token limit), batches of 4 or 16 made
+        # ONNX Runtime's arena grow by ~175 MB per padded batch shape and OOM-killed the 512 MB Render instance;
+        # batch 1 adds ~40 MB and is no slower (no padding). Measured 2026-12-17, see docs/lessons.md.
+        return [float(s) for s in self._model.rerank(query, texts, batch_size=RERANK_BATCH)]
 
 
 @lru_cache(maxsize=4)

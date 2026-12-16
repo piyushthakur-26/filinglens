@@ -51,7 +51,7 @@ from backend.llm.factory import build_llm
 
 log = logging.getLogger("filinglens.api")
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 DEMO_LIMIT_MESSAGE = (
     "Demo limit reached — add your own free Gemini key (Settings → API key) or try again tomorrow."
 )
