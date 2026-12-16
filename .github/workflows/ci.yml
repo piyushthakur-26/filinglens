@@ -151,7 +151,7 @@ jobs:
             -e RUN_MIGRATIONS=true -e LLM_PROVIDER=fake -e PORT=8080 filinglens-api:ci
           for i in $(seq 1 60); do curl -fs localhost:8080/health && break; sleep 2; done
           curl -fs localhost:8080/health | tee /dev/stderr | grep -q '"database":true'
-          docker exec api sh -c 'id -u' | grep -qx 10001   # non-root
+          docker exec api sh -c 'id -u' | grep -qx 1000   # non-root
           docker exec api python -c "import pdfplumber" && exit 1 || echo "serve image has no ingest deps: ok"
           curl -fs -X POST 'localhost:8080/ask?stream=false' -H 'content-type: application/json' \
             -d '{"question":"Should I buy shares?"}' | grep -q '"advice"'

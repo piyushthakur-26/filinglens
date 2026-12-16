@@ -54,12 +54,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     RERANKER=fastembed \
     PORT=8080
 WORKDIR /app
-RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
+# uid 1000: what Hugging Face Spaces runs containers as (also fine on Cloud Run / Docker).
+RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --no-create-home app
 COPY --from=deps --chown=app:app /app/.venv /app/.venv
 COPY --from=models --chown=app:app /app/models /app/models
 COPY --chown=app:app backend ./backend
 COPY --chown=app:app evals/results ./evals/results
-COPY --chown=app:app infra/entrypoint.sh /app/entrypoint.sh
+COPY --chown=app:app --chmod=0755 infra/entrypoint.sh /app/entrypoint.sh
 USER app
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

@@ -1,10 +1,8 @@
-name: Deploy
+name: Deploy (Google Cloud Run, alternative)
 
-# Tag a release (git tag v1.0.0 && git push --tags) or run manually. Tests gate the deploy; Cloud Run is reached
-# through Workload Identity Federation (no service-account keys). Vercel deploys the frontend on push to main.
+# Alternative to deploy-hf.yml for when a GCP billing account is available (docs/deployment.md, "Option B").
+# Manual only. Tests gate the deploy; Cloud Run is reached through Workload Identity Federation (no keys).
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 concurrency:

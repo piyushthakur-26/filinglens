@@ -16,7 +16,7 @@ load and DB connection. The free tier also limits image size and instance memory
   API down.
 - **Migrations are explicit**: `entrypoint.sh` runs Alembic only when `RUN_MIGRATIONS=true` (compose, or a
   one-off Cloud Run job at deploy), never on every instance start, where concurrent instances would race.
-- **Non-root** (uid 10001), one uvicorn worker per instance (scale by instances; models load per process),
+- **Non-root** (uid 1000, as Hugging Face Spaces expects), one uvicorn worker per instance (scale by instances; models load per process),
   `--proxy-headers` because Cloud Run terminates TLS. Settings come only from the environment; `.env` never enters
   the build context (`.dockerignore`).
 - The web image is Next.js `output: "standalone"` on `node:alpine`, also non-root. Vercel is the primary host;
