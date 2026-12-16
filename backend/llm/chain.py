@@ -69,7 +69,10 @@ class FallbackLLM:
                 except LLMError as err:
                     errors.append(f"{provider.name}: {err}")
                     break  # permanent error: go straight to the next provider
-            log.warning("llm provider failed, falling back", extra={"provider": provider.name})
+            log.warning(
+                "llm provider failed, falling back",
+                extra={"provider": provider.name, "error": errors[-1][:200] if errors else ""},
+            )
         raise LLMError("all LLM providers failed: " + " | ".join(errors))
 
 

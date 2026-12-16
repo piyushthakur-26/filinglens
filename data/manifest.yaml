@@ -101,7 +101,7 @@ reports:
   fiscal_year: 2025
   doc_type: annual_report
   file: infy_fy25.pdf
-  source_url: 'TODO: paste the NSE annual-report PDF URL'
+  source_url: https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/infosys-ar-25.pdf
 - company: HDFC Bank Ltd
   ticker: HDFCBANK
   fiscal_year: 2023
@@ -119,7 +119,7 @@ reports:
   fiscal_year: 2025
   doc_type: annual_report
   file: hdfcbank_fy25.pdf
-  source_url: 'TODO: paste the NSE annual-report PDF URL'
+  source_url: https://www.hdfc.bank.in/about-us/investor-relations/annual-reports
 - company: ICICI Bank Ltd
   ticker: ICICIBANK
   fiscal_year: 2023
@@ -155,7 +155,7 @@ reports:
   fiscal_year: 2025
   doc_type: annual_report
   file: maruti_fy25.pdf
-  source_url: 'TODO: paste the NSE annual-report PDF URL'
+  source_url: https://www.marutisuzuki.com/corporate/investors/company-reports
 - company: Mahindra & Mahindra Ltd
   ticker: M&M
   fiscal_year: 2023

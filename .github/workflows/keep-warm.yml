@@ -1,0 +1,21 @@
+name: Keep API warm
+
+# Render's free plan spins the API down after 15 minutes without traffic (a ~1 min cold start for the next visitor).
+# Pinging the DB-free /livez every 10 minutes keeps it up: one always-on service uses ~744 of the 750 free
+# instance-hours a month. It never touches Postgres, so Neon still scales to zero between real questions.
+# Turn it off by disabling this workflow (Actions → Keep API warm → Disable) or deleting the API_URL variable.
+on:
+  schedule:
+    - cron: "*/10 * * * *" # GitHub may delay scheduled runs by a few minutes under load
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /livez
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 "${{ vars.API_URL }}/livez"

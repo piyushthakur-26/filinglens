@@ -30,6 +30,9 @@ def get_pool(dsn: str, *, max_size: int = 10) -> ConnectionPool[psycopg.Connecti
                 max_size=max_size,
                 kwargs={"row_factory": dict_row, "autocommit": False},
                 configure=_configure,
+                # Neon suspends idle compute and kills its connections; test each one on checkout so a
+                # long PDF parse (or a quiet API) never gets handed a dead connection.
+                check=ConnectionPool.check_connection,
                 open=True,
                 name="filinglens",
             )

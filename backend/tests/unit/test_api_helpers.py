@@ -86,3 +86,21 @@ def test_example_questions_cover_each_capability():
     assert examples[0]["question"] == "What was ACME's revenue in FY25?"
     assert "Compare ACME and Globex" in examples[2]["question"]
     assert example_questions([]) == []
+
+
+def test_example_questions_only_ask_for_figures_the_corpus_has():
+    from backend.app.examples import example_questions
+    from backend.db.repo import CompanyInfo
+
+    corp = ["revenue", "pat", "eps", "total_assets"]
+    infy = CompanyInfo("INFY", "Infosys Ltd", [], "IT", "india", [2025], [2024, 2025], corp)
+    maruti = CompanyInfo("MARUTI", "Maruti Suzuki India Ltd", [], "Auto", "india", [2025], [2024, 2025], corp)
+    bank = CompanyInfo("HDFCBANK", "HDFC Bank Ltd", [], "Banking", "india", [2025], [2024, 2025],
+                       ["net_interest_income", "pat", "deposits"])  # fmt: skip
+    questions = [e["question"] for e in example_questions([bank, maruti, infy])]
+    assert questions[0] == "What was Infosys's revenue in FY25?"
+    assert "HDFC Bank's net interest income in FY25" in questions[1]  # a bank: no revenue, no 2-year "trend"
+    assert "Compare Infosys and Maruti Suzuki net profit margin" in questions[2]
+    assert "Maruti Suzuki's revenue grow" in questions[3]
+    assert "HDFC Bank highlight" in questions[4]
+    assert not any("HDFC Bank's revenue" in q or "trend" in q for q in questions)

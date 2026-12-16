@@ -90,7 +90,8 @@ def ingest_report(
         "fiscal_year": int(entry["fiscal_year"]),
         "doc_type": entry.get("doc_type", "annual_report"),
         "title": entry.get("title") or default_title(entry),
-        "source_url": entry.get("source_url"),
+        # only real links: manifest placeholders ("TODO: paste the URL") must never become an "Open original" link
+        "source_url": url if str(url := entry.get("source_url") or "").startswith("https://") else None,
         "file_name": entry["file"],
         "corpus": corpus,
         "header": header,

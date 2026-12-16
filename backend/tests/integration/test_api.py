@@ -50,6 +50,10 @@ def test_health_reports_database(client):
     assert body["embedder"] == "hash-v1-384"
 
 
+def test_livez_does_not_need_the_database(client):
+    assert client.get("/livez").json() == {"status": "ok"}
+
+
 def test_responses_carry_security_headers(client):
     headers = client.get("/health").headers
     assert headers["x-content-type-options"] == "nosniff"

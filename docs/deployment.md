@@ -37,7 +37,6 @@ see `docs/lessons.md`.
    set -a; . ./.env.production; set +a
    env -u VIRTUAL_ENV uv run alembic -c backend/db/alembic.ini upgrade head
    EMBEDDER=fastembed RERANKER=fastembed make ingest            # PDFs in data/raw/ (TODO-HUMAN §2)
-   EMBEDDER=fastembed RERANKER=fastembed make ingest-fixtures   # optional: the ACME/Globex demo companies
    env -u VIRTUAL_ENV uv run --with huggingface_hub python infra/hf/upload_pdfs.py
    ```
 6. **Deploy the API:** `gh workflow run deploy-render.yml`, then `gh run watch`. The workflow runs:
@@ -141,7 +140,6 @@ Ingest locally against Neon. Your laptop does the heavy parsing; Cloud Run never
 export DATABASE_URL='<Neon direct URL>' READER_DB_PASSWORD='<reader password>'   # this shell only
 env -u VIRTUAL_ENV uv run alembic -c backend/db/alembic.ini upgrade head
 EMBEDDER=fastembed RERANKER=fastembed make ingest      # PDFs from data/raw/ (see TODO-HUMAN.md §2)
-EMBEDDER=fastembed RERANKER=fastembed make ingest-fixtures   # optional: keep the ACME/Globex demo companies
 infra/gcp/upload_pdfs.sh                               # PDFs → bucket, for the in-app viewer
 unset DATABASE_URL READER_DB_PASSWORD
 ```

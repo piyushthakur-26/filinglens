@@ -1,4 +1,4 @@
-"""Upload data/raw/*.pdf to a public Hugging Face dataset repo, which the API's PDF viewer links to (PDF_BASE_URL).
+"""Mirror data/raw/*.pdf to a public Hugging Face dataset repo, which the API's PDF viewer links to (PDF_BASE_URL).
 
 Usage: HF_TOKEN=... python infra/hf/upload_pdfs.py   (or after `set -a; . .env.production`)
 Annual reports are public documents published by the companies themselves.
@@ -27,19 +27,18 @@ def main() -> None:
     api = HfApi(token=os.environ.get("HF_TOKEN") or None)
     owner = api.whoami()["name"]
     repo_id = f"{owner}/{os.environ.get('HF_PDF_DATASET', 'filinglens-reports')}"
-    # Real reports from data/raw/ plus the generated fixture reports (fictional ACME/Globex demo companies).
-    folders = [ROOT / "data" / "raw", ROOT / "data" / "fixtures"]
-    pdfs = sorted(p for folder in folders for p in folder.glob("*.pdf"))
+    # Mirror data/raw/ exactly: the served corpus is the real reports, so PDFs no longer there (e.g. the old
+    # fictional ACME/Globex fixtures) are removed from the dataset in the same commit.
+    folder = ROOT / "data" / "raw"
+    pdfs = sorted(folder.glob("*.pdf"))
     if not pdfs:
-        sys.exit("No PDFs in data/raw/ or data/fixtures/")
+        sys.exit("No PDFs in data/raw/")
     api.create_repo(repo_id, repo_type="dataset", exist_ok=True, private=False)
     api.upload_file(
         path_or_fileobj=CARD.encode(), path_in_repo="README.md", repo_id=repo_id, repo_type="dataset"
     )
-    for folder in folders:
-        if any(folder.glob("*.pdf")):
-            api.upload_folder(repo_id=repo_id, repo_type="dataset", folder_path=folder, allow_patterns=["*.pdf"],
-                              commit_message=f"Upload reports from {folder.name}/")  # fmt: skip
+    api.upload_folder(repo_id=repo_id, repo_type="dataset", folder_path=folder, allow_patterns=["*.pdf"],
+                      delete_patterns=["*.pdf"], commit_message="Sync annual reports from data/raw/")  # fmt: skip
     print(f"Uploaded {len(pdfs)} PDFs to https://huggingface.co/datasets/{repo_id}")
 
 

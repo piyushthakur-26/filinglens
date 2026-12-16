@@ -20,11 +20,7 @@ export function HeroAsk() {
 
   return (
     <div className="w-full space-y-4">
-      <AskBox
-        size="lg"
-        onSubmit={go}
-        placeholder="e.g. What is Infosys's operating margin trend over the last 3 years?"
-      />
+      <AskBox size="lg" onSubmit={go} placeholder="e.g. How much did HDFC Bank's net profit grow in FY25?" />
       <div className="flex flex-wrap justify-center gap-2" aria-label="Example questions">
         {examples
           ? examples.map((e) => (

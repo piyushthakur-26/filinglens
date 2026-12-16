@@ -1,6 +1,6 @@
 [project]
 name = "filinglens"
-version = "1.0.0"
+version = "1.1.0"
 description = "Agentic research analyst for Indian listed companies: cited, verified answers from annual reports."
 readme = "README.md"
 license = { text = "MIT" }

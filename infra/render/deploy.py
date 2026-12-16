@@ -60,7 +60,7 @@ def environment() -> list[dict[str, str]]:
     settings = {
         "LLM_PROVIDER": os.environ.get("LLM_PROVIDER") or "auto",
         "CORS_ORIGINS": os.environ.get("WEB_ORIGIN") or "http://localhost:3000",
-        "SEARCH_CORPORA": os.environ.get("SEARCH_CORPORA") or "india,fixture",
+        "SEARCH_CORPORA": os.environ.get("SEARCH_CORPORA") or "india",
         # Render's chain is Cloudflare → Render proxy → app, and X-Forwarded-For arrives as
         # "<client-supplied…>, <real client>, <Cloudflare>, <Render internal>". The real client is 3rd from the
         # right; entries further left are spoofable and ignored. Verified live from the rate limiter's log
@@ -158,7 +158,7 @@ def main() -> None:
                     "runtime": "docker",
                     "plan": "free",
                     "region": os.environ.get("RENDER_REGION") or "singapore",  # next to Neon (Singapore)
-                    "healthCheckPath": "/health",
+                    "healthCheckPath": "/livez",  # no DB query: Neon can still scale to zero
                     "envSpecificDetails": {"dockerfilePath": "./infra/Dockerfile.api", "dockerContext": "."},
                 },
             },
@@ -167,6 +167,7 @@ def main() -> None:
         print(f"  created service {service['id']}")
     else:
         call("PUT", f"/services/{service['id']}/env-vars", env)
+        call("PATCH", f"/services/{service['id']}", {"serviceDetails": {"healthCheckPath": "/livez"}})
         deploy = call(
             "POST", f"/services/{service['id']}/deploys", {"commitId": sha, "clearCache": "do_not_clear"}
         )

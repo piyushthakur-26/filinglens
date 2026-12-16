@@ -61,7 +61,9 @@ class Parser(Protocol):
 
 
 def _clean(text: str) -> str:
-    text = text.replace(" ", " ").replace("\x00", "")
+    # Some reports' fonts map the ₹ glyph to a backtick ("` 1,22,670.1 crore", "(` in '000)"); backticks have no
+    # other use in annual reports, so restore the symbol before it reaches chunks, the viewer and answers.
+    text = text.replace("`", "₹").replace(" ", " ").replace("\x00", "")
     text = re.sub(r"[ \t]+", " ", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 

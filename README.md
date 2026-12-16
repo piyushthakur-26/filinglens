@@ -250,7 +250,7 @@ docs/           SPEC, ADRs, lessons, TODO-HUMAN, MCP guide, screenshots
 }
 ```
 
-Then ask *"Use FilingLens to compare ACME and Globex net profit margin for FY25."* See [`docs/mcp.md`](docs/mcp.md).
+Then ask *"Use FilingLens to compare Infosys and Maruti Suzuki net profit margin for FY25."* See [`docs/mcp.md`](docs/mcp.md).
 
 ## Limitations
 

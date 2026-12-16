@@ -9,7 +9,7 @@ services:
     region: singapore
     dockerfilePath: ./infra/Dockerfile.api
     dockerContext: .
-    healthCheckPath: /health
+    healthCheckPath: /livez # no DB: lets Neon scale to zero
     autoDeployTrigger: checksPass
     envVars:
       - key: DATABASE_URL # Postgres + pgvector (e.g. Neon; use the direct, non-pooled host)
@@ -27,7 +27,7 @@ services:
       - key: LLM_PROVIDER
         value: auto
       - key: SEARCH_CORPORA
-        value: india,fixture
+        value: india
       - key: TRUSTED_PROXY_HOPS # Cloudflare → Render proxy → app: the client is 3rd from the right
         value: "3"
       - key: GEMINI_MODEL

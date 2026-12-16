@@ -24,6 +24,7 @@ class CompanyInfo:
     corpus: str
     years: list[int] = field(default_factory=list)  # fiscal years we have a report for
     data_years: list[int] = field(default_factory=list)  # + years with figures (prior-year comparatives)
+    metrics: list[str] = field(default_factory=list)  # metrics with figures in `financials` ([] = unknown)
 
 
 class CompanyDirectory:
@@ -56,7 +57,9 @@ class CompanyDirectory:
                        COALESCE(array_agg(DISTINCT d.fiscal_year ORDER BY d.fiscal_year)
                                 FILTER (WHERE d.status = 'done'), '{{}}') AS years,
                        (SELECT COALESCE(array_agg(DISTINCT f.fiscal_year ORDER BY f.fiscal_year), '{{}}')
-                        FROM financials f WHERE f.ticker = c.ticker) AS fin_years
+                        FROM financials f WHERE f.ticker = c.ticker) AS fin_years,
+                       (SELECT COALESCE(array_agg(DISTINCT f.metric ORDER BY f.metric), '{{}}')
+                        FROM financials f WHERE f.ticker = c.ticker AND f.confidence <> 'low') AS fin_metrics
                 FROM companies c LEFT JOIN documents d ON d.ticker = c.ticker
                 {where}
                 GROUP BY c.ticker ORDER BY c.name
@@ -72,6 +75,7 @@ class CompanyDirectory:
                 r["corpus"],
                 list(r["years"]),
                 sorted(set(r["years"]) | set(r["fin_years"])),
+                list(r["fin_metrics"]),
             )
             for r in rows
         ]

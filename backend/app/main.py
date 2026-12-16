@@ -51,7 +51,7 @@ from backend.llm.factory import build_llm
 
 log = logging.getLogger("filinglens.api")
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEMO_LIMIT_MESSAGE = (
     "Demo limit reached — add your own free Gemini key (Settings → API key) or try again tomorrow."
 )
@@ -361,6 +361,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     documents=by_ticker.get(c.ticker, []),
                 )
                 for c in svc.runner.directory.all()
+                if c.years  # the manifest also registers companies whose reports aren't ingested yet
             ]
 
         return await run_in_threadpool(load)
@@ -450,6 +451,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 {"available": False, "message": "No eval results yet.", "live": live}, status_code=404
             )
         return {**json.loads(path.read_text(encoding="utf-8")), "available": True, "live": live}
+
+    @app.get("/livez", summary="Liveness only (no database)")
+    async def livez() -> dict[str, str]:
+        """For platform health checks and keep-warm pings: never touches Postgres, so a serverless database
+        (Neon) can still scale to zero while the API stays up. `/health` is the deep check."""
+        return {"status": "ok"}
 
     @app.get("/health", response_model=HealthOut, summary="Liveness and database connectivity")
     async def health() -> JSONResponse:
