@@ -69,3 +69,19 @@ A running log of real problems hit while building FilingLens. The README summari
 ## 2026-12-16 — FinanceBench pages are 0-based
 - Matching FinanceBench `evidence_text` against our extracted AMD 10-K pages: evidence for `evidence_page_num` N is
   always on our page N+1. The converter adds 1; a unit test pins it.
+
+## 2026-12-16 — Citation highlights missing in the UI
+- **Symptom:** the source viewer showed no highlighted figures, although the API code now returned `highlights`.
+- **Cause:** the answer came from the answer cache, filled before the response gained that field; the cache key only
+  changes with `pipeline_version`.
+- **Fix:** bumped `pipeline_version` to `2026.12.1`. **Lesson:** any change to the response shape is a cache-busting
+  change — bump the version in the same commit.
+
+## 2026-12-16 — Hydration mismatch on every page
+- The theme toggle's `aria-label` depended on `resolvedTheme`, which is unknown on the server, so React reported a
+  hydration mismatch everywhere. Fix: a static label; the theme is read only at click time. Found by reading the
+  browser console in Playwright, not visible in the build.
+
+## 2026-12-16 — Flaky screenshot tests were the rate limiter working
+- Playwright asks ~10 questions from one IP within seconds; the API's 10/minute limit answered "slow down" and the
+  answer never appeared. `scripts/e2e.sh` starts its own API with `RATE_LIMIT=1000/minute`; production is unchanged.

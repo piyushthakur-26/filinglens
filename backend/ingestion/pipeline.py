@@ -36,6 +36,16 @@ class IngestResult:
     error: str | None = None
 
 
+_DOC_TYPE_NAMES = {"annual_report": "Annual Report", "10k": "10-K", "10-k": "10-K", "results": "Results"}
+
+
+def default_title(entry: dict[str, Any]) -> str:
+    """Human-readable document title, e.g. "ACME Ltd Annual Report FY25"."""
+    doc_type = str(entry.get("doc_type", "annual_report"))
+    kind = _DOC_TYPE_NAMES.get(doc_type.lower(), doc_type.replace("_", " ").title())
+    return f"{entry.get('company', entry['ticker'])} {kind} FY{str(entry['fiscal_year'])[-2:]}"
+
+
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as fh:
@@ -79,9 +89,7 @@ def ingest_report(
         "ticker": entry["ticker"],
         "fiscal_year": int(entry["fiscal_year"]),
         "doc_type": entry.get("doc_type", "annual_report"),
-        "title": entry.get("title")
-        or f"{entry.get('company', entry['ticker'])} {entry.get('doc_type', '')} "
-        f"FY{str(entry['fiscal_year'])[-2:]}".replace("  ", " "),
+        "title": entry.get("title") or default_title(entry),
         "source_url": entry.get("source_url"),
         "file_name": entry["file"],
         "corpus": corpus,

@@ -15,7 +15,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.1,
         "llm_cache": null
       },
@@ -36,7 +36,7 @@
         "explanation_score": 1.0,
         "verified_rate": 1.0,
         "latency_p50_ms": 3,
-        "latency_p95_ms": 11,
+        "latency_p95_ms": 12,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 734,
         "llm_calls_per_query": 1.0,
@@ -81,7 +81,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.1,
         "llm_cache": null
       },
@@ -102,7 +102,7 @@
         "explanation_score": 1.0,
         "verified_rate": 1.0,
         "latency_p50_ms": 4,
-        "latency_p95_ms": 8,
+        "latency_p95_ms": 5,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 747,
         "llm_calls_per_query": 1.0,
@@ -147,7 +147,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.1,
         "llm_cache": null
       },
@@ -167,8 +167,8 @@
         "faithfulness": 0.8667,
         "explanation_score": 1.0,
         "verified_rate": 0.8667,
-        "latency_p50_ms": 5,
-        "latency_p95_ms": 6,
+        "latency_p50_ms": 4,
+        "latency_p95_ms": 5,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 836,
         "llm_calls_per_query": 1.0,
@@ -213,7 +213,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.4,
         "llm_cache": null
       },
@@ -233,8 +233,8 @@
         "faithfulness": 0.7857,
         "explanation_score": 5.0,
         "verified_rate": 0.0,
-        "latency_p50_ms": 18,
-        "latency_p95_ms": 34,
+        "latency_p50_ms": 17,
+        "latency_p95_ms": 31,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 1974,
         "llm_calls_per_query": 4.06,
@@ -279,7 +279,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.3,
         "llm_cache": null
       },
@@ -299,8 +299,8 @@
         "faithfulness": 1.0,
         "explanation_score": 5.0,
         "verified_rate": 0.0,
-        "latency_p50_ms": 17,
-        "latency_p95_ms": 21,
+        "latency_p50_ms": 16,
+        "latency_p95_ms": 28,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 1337,
         "llm_calls_per_query": 2.06,
@@ -345,7 +345,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.4,
         "llm_cache": null
       },
@@ -411,7 +411,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.1,
         "llm_cache": null
       },
@@ -432,7 +432,7 @@
         "explanation_score": 1.0,
         "verified_rate": 0.9375,
         "latency_p50_ms": 3,
-        "latency_p95_ms": 9,
+        "latency_p95_ms": 10,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 734,
         "llm_calls_per_query": 1.0,
@@ -477,7 +477,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.1,
         "llm_cache": null
       },
@@ -497,8 +497,8 @@
         "faithfulness": 1.0,
         "explanation_score": 1.0,
         "verified_rate": 1.0,
-        "latency_p50_ms": 4,
-        "latency_p95_ms": 5,
+        "latency_p50_ms": 3,
+        "latency_p95_ms": 6,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 747,
         "llm_calls_per_query": 1.0,
@@ -543,7 +543,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.1,
         "llm_cache": null
       },
@@ -609,7 +609,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.4,
         "llm_cache": null
       },
@@ -675,7 +675,7 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
+        "git_sha": "0b27dba",
         "duration_s": 0.3,
         "llm_cache": null
       },
@@ -696,7 +696,7 @@
         "explanation_score": 5.0,
         "verified_rate": 0.0,
         "latency_p50_ms": 16,
-        "latency_p95_ms": 22,
+        "latency_p95_ms": 28,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 1337,
         "llm_calls_per_query": 2.06,
@@ -741,8 +741,8 @@
         "corpora": [
           "fixture"
         ],
-        "git_sha": "e14f8ed",
-        "duration_s": 0.4,
+        "git_sha": "0b27dba",
+        "duration_s": 0.3,
         "llm_cache": null
       },
       "summary": {
@@ -761,8 +761,8 @@
         "faithfulness": 1.0,
         "explanation_score": 5.0,
         "verified_rate": 1.0,
-        "latency_p50_ms": 18,
-        "latency_p95_ms": 32,
+        "latency_p50_ms": 17,
+        "latency_p95_ms": 21,
         "cost_per_query_usd": 0.0,
         "tokens_per_query": 1404,
         "llm_calls_per_query": 2.18,
@@ -797,12 +797,604 @@
     "smoke": {
       "date": "2026-12-16",
       "llm": "fake-heuristic-v1",
-      "table": "| Run | n | Accuracy | Numeric ±1% | Confidently wrong ↓ | Refusal acc. | Citation prec. | Hit@5 | MRR | Faithfulness | Expl. (1–5) | p50 / p95 latency | Cost / query |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| Naive RAG (vector top-6, one LLM call) | 17 | 17.6% | 23.1% | 73.3% | 82.3% | 28.6% | 73.3% | 0.35 | 100.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + hybrid search (vector + FTS, RRF) | 17 | 11.8% | 15.4% | 80.0% | 82.3% | 28.6% | 93.3% | 0.50 | 100.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + reranker | 17 | 35.3% | 38.5% | 60.0% | 88.2% | 78.6% | 100.0% | 0.83 | 86.7% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + agent loop (plan, filters, grade, rewrite) | 17 | 47.1% | 30.8% | 53.3% | 94.1% | 78.6% | 100.0% | 0.97 | 78.6% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + SQL tool + calculator | 17 | 100.0% | 100.0% | 0.0% | 100.0% | 100.0% | 100.0% | 1.00 | 100.0% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + verifier & repair (FilingLens) | 17 | 100.0% | 100.0% | 0.0% | 100.0% | 100.0% | 100.0% | 1.00 | 100.0% | 5.00 | 0.0s / 0.0s | $0.0000 |"
+      "table": "| Run | n | Accuracy | Numeric ±1% | Confidently wrong ↓ | Refusal acc. | Citation prec. | Hit@5 | MRR | Faithfulness | Expl. (1–5) | p50 / p95 latency | Cost / query |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| Naive RAG (vector top-6, one LLM call) | 17 | 17.6% | 23.1% | 73.3% | 82.3% | 28.6% | 73.3% | 0.35 | 100.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + hybrid search (vector + FTS, RRF) | 17 | 11.8% | 15.4% | 80.0% | 82.3% | 28.6% | 93.3% | 0.50 | 100.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + reranker | 17 | 35.3% | 38.5% | 60.0% | 88.2% | 78.6% | 100.0% | 0.83 | 86.7% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + agent loop (plan, filters, grade, rewrite) | 17 | 47.1% | 30.8% | 53.3% | 94.1% | 78.6% | 100.0% | 0.97 | 78.6% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + SQL tool + calculator | 17 | 100.0% | 100.0% | 0.0% | 100.0% | 100.0% | 100.0% | 1.00 | 100.0% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + verifier & repair (FilingLens) | 17 | 100.0% | 100.0% | 0.0% | 100.0% | 100.0% | 100.0% | 1.00 | 100.0% | 5.00 | 0.0s / 0.0s | $0.0000 |",
+      "rows": [
+        {
+          "config": "naive_rag",
+          "label": "Naive RAG (vector top-6, one LLM call)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.1765,
+            "numeric_accuracy": 0.2308,
+            "refusal_accuracy": 0.8235,
+            "must_refuse_recall": 0.0,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.7333,
+            "citation_precision": 0.2857,
+            "citation_hit_rate": 0.2857,
+            "hit_at_5": 0.7333,
+            "mrr": 0.3522,
+            "must_include": 0.0,
+            "faithfulness": 1.0,
+            "explanation_score": 1.0,
+            "verified_rate": 1.0,
+            "latency_p50_ms": 3,
+            "latency_p95_ms": 12,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 734,
+            "llm_calls_per_query": 1.0,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.5
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.125
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 0.0
+              }
+            }
+          }
+        },
+        {
+          "config": "hybrid",
+          "label": "+ hybrid search (vector + FTS, RRF)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.1176,
+            "numeric_accuracy": 0.1538,
+            "refusal_accuracy": 0.8235,
+            "must_refuse_recall": 0.0,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.8,
+            "citation_precision": 0.2857,
+            "citation_hit_rate": 0.2857,
+            "hit_at_5": 0.9333,
+            "mrr": 0.4967,
+            "must_include": 0.0,
+            "faithfulness": 1.0,
+            "explanation_score": 1.0,
+            "verified_rate": 1.0,
+            "latency_p50_ms": 4,
+            "latency_p95_ms": 5,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 747,
+            "llm_calls_per_query": 1.0,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.25
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.125
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 0.0
+              }
+            }
+          }
+        },
+        {
+          "config": "hybrid_rerank",
+          "label": "+ reranker",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.3529,
+            "numeric_accuracy": 0.3846,
+            "refusal_accuracy": 0.8824,
+            "must_refuse_recall": 0.5,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.6,
+            "citation_precision": 0.7857,
+            "citation_hit_rate": 0.7857,
+            "hit_at_5": 1.0,
+            "mrr": 0.8333,
+            "must_include": 0.0,
+            "faithfulness": 0.8667,
+            "explanation_score": 1.0,
+            "verified_rate": 0.8667,
+            "latency_p50_ms": 4,
+            "latency_p95_ms": 5,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 836,
+            "llm_calls_per_query": 1.0,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.5
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.375
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        },
+        {
+          "config": "agent_loop",
+          "label": "+ agent loop (plan, filters, grade, rewrite)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.4706,
+            "numeric_accuracy": 0.3077,
+            "refusal_accuracy": 0.9412,
+            "must_refuse_recall": 1.0,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.5333,
+            "citation_precision": 0.7857,
+            "citation_hit_rate": 0.7857,
+            "hit_at_5": 1.0,
+            "mrr": 0.9667,
+            "must_include": 1.0,
+            "faithfulness": 0.7857,
+            "explanation_score": 5.0,
+            "verified_rate": 0.0,
+            "latency_p50_ms": 17,
+            "latency_p95_ms": 31,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 1974,
+            "llm_calls_per_query": 4.06,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.25
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.5
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        },
+        {
+          "config": "agent_sql",
+          "label": "+ SQL tool + calculator",
+          "summary": {
+            "n": 17,
+            "accuracy": 1.0,
+            "numeric_accuracy": 1.0,
+            "refusal_accuracy": 1.0,
+            "must_refuse_recall": 1.0,
+            "false_refusal_rate": 0.0,
+            "confidently_wrong": 0.0,
+            "citation_precision": 1.0,
+            "citation_hit_rate": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "must_include": 1.0,
+            "faithfulness": 1.0,
+            "explanation_score": 5.0,
+            "verified_rate": 0.0,
+            "latency_p50_ms": 16,
+            "latency_p95_ms": 28,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 1337,
+            "llm_calls_per_query": 2.06,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 1.0
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 1.0
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        },
+        {
+          "config": "agent_full",
+          "label": "+ verifier & repair (FilingLens)",
+          "summary": {
+            "n": 17,
+            "accuracy": 1.0,
+            "numeric_accuracy": 1.0,
+            "refusal_accuracy": 1.0,
+            "must_refuse_recall": 1.0,
+            "false_refusal_rate": 0.0,
+            "confidently_wrong": 0.0,
+            "citation_precision": 1.0,
+            "citation_hit_rate": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "must_include": 1.0,
+            "faithfulness": 1.0,
+            "explanation_score": 5.0,
+            "verified_rate": 1.0,
+            "latency_p50_ms": 18,
+            "latency_p95_ms": 22,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 1337,
+            "llm_calls_per_query": 2.06,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 1.0
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 1.0
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        }
+      ]
     },
     "smoke_h40": {
       "date": "2026-12-16",
       "llm": "fake-heuristic-v1+hallucinate40%",
-      "table": "| Run | n | Accuracy | Numeric ±1% | Confidently wrong ↓ | Refusal acc. | Citation prec. | Hit@5 | MRR | Faithfulness | Expl. (1–5) | p50 / p95 latency | Cost / query |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| Naive RAG (vector top-6, one LLM call) | 17 | 11.8% | 15.4% | 80.0% | 82.3% | 28.6% | 73.3% | 0.35 | 93.8% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + hybrid search (vector + FTS, RRF) | 17 | 11.8% | 15.4% | 80.0% | 82.3% | 28.6% | 93.3% | 0.50 | 100.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + reranker | 17 | 29.4% | 30.8% | 66.7% | 88.2% | 78.6% | 100.0% | 0.83 | 80.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + agent loop (plan, filters, grade, rewrite) | 17 | 47.1% | 30.8% | 53.3% | 94.1% | 78.6% | 100.0% | 0.97 | 71.4% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + SQL tool + calculator | 17 | 88.2% | 84.6% | 13.3% | 100.0% | 100.0% | 100.0% | 1.00 | 86.7% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + verifier & repair (FilingLens) | 17 | 88.2% | 84.6% | 0.0% | 88.2% | 100.0% | 100.0% | 1.00 | 100.0% | 5.00 | 0.0s / 0.0s | $0.0000 |"
+      "table": "| Run | n | Accuracy | Numeric ±1% | Confidently wrong ↓ | Refusal acc. | Citation prec. | Hit@5 | MRR | Faithfulness | Expl. (1–5) | p50 / p95 latency | Cost / query |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| Naive RAG (vector top-6, one LLM call) | 17 | 11.8% | 15.4% | 80.0% | 82.3% | 28.6% | 73.3% | 0.35 | 93.8% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + hybrid search (vector + FTS, RRF) | 17 | 11.8% | 15.4% | 80.0% | 82.3% | 28.6% | 93.3% | 0.50 | 100.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + reranker | 17 | 29.4% | 30.8% | 66.7% | 88.2% | 78.6% | 100.0% | 0.83 | 80.0% | 1.00 | 0.0s / 0.0s | $0.0000 |\n| + agent loop (plan, filters, grade, rewrite) | 17 | 47.1% | 30.8% | 53.3% | 94.1% | 78.6% | 100.0% | 0.97 | 71.4% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + SQL tool + calculator | 17 | 88.2% | 84.6% | 13.3% | 100.0% | 100.0% | 100.0% | 1.00 | 86.7% | 5.00 | 0.0s / 0.0s | $0.0000 |\n| + verifier & repair (FilingLens) | 17 | 88.2% | 84.6% | 0.0% | 88.2% | 100.0% | 100.0% | 1.00 | 100.0% | 5.00 | 0.0s / 0.0s | $0.0000 |",
+      "rows": [
+        {
+          "config": "naive_rag",
+          "label": "Naive RAG (vector top-6, one LLM call)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.1176,
+            "numeric_accuracy": 0.1538,
+            "refusal_accuracy": 0.8235,
+            "must_refuse_recall": 0.0,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.8,
+            "citation_precision": 0.2857,
+            "citation_hit_rate": 0.2857,
+            "hit_at_5": 0.7333,
+            "mrr": 0.3522,
+            "must_include": 0.0,
+            "faithfulness": 0.9375,
+            "explanation_score": 1.0,
+            "verified_rate": 0.9375,
+            "latency_p50_ms": 3,
+            "latency_p95_ms": 10,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 734,
+            "llm_calls_per_query": 1.0,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.25
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.125
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 0.0
+              }
+            }
+          }
+        },
+        {
+          "config": "hybrid",
+          "label": "+ hybrid search (vector + FTS, RRF)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.1176,
+            "numeric_accuracy": 0.1538,
+            "refusal_accuracy": 0.8235,
+            "must_refuse_recall": 0.0,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.8,
+            "citation_precision": 0.2857,
+            "citation_hit_rate": 0.2857,
+            "hit_at_5": 0.9333,
+            "mrr": 0.4967,
+            "must_include": 0.0,
+            "faithfulness": 1.0,
+            "explanation_score": 1.0,
+            "verified_rate": 1.0,
+            "latency_p50_ms": 3,
+            "latency_p95_ms": 6,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 747,
+            "llm_calls_per_query": 1.0,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.25
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.125
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 0.0
+              }
+            }
+          }
+        },
+        {
+          "config": "hybrid_rerank",
+          "label": "+ reranker",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.2941,
+            "numeric_accuracy": 0.3077,
+            "refusal_accuracy": 0.8824,
+            "must_refuse_recall": 0.5,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.6667,
+            "citation_precision": 0.7857,
+            "citation_hit_rate": 0.7857,
+            "hit_at_5": 1.0,
+            "mrr": 0.8333,
+            "must_include": 0.0,
+            "faithfulness": 0.8,
+            "explanation_score": 1.0,
+            "verified_rate": 0.8,
+            "latency_p50_ms": 4,
+            "latency_p95_ms": 5,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 836,
+            "llm_calls_per_query": 1.0,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.25
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.375
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        },
+        {
+          "config": "agent_loop",
+          "label": "+ agent loop (plan, filters, grade, rewrite)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.4706,
+            "numeric_accuracy": 0.3077,
+            "refusal_accuracy": 0.9412,
+            "must_refuse_recall": 1.0,
+            "false_refusal_rate": 0.0667,
+            "confidently_wrong": 0.5333,
+            "citation_precision": 0.7857,
+            "citation_hit_rate": 0.7857,
+            "hit_at_5": 1.0,
+            "mrr": 0.9667,
+            "must_include": 1.0,
+            "faithfulness": 0.7143,
+            "explanation_score": 5.0,
+            "verified_rate": 0.0,
+            "latency_p50_ms": 17,
+            "latency_p95_ms": 31,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 1974,
+            "llm_calls_per_query": 4.06,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.25
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 0.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.5
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        },
+        {
+          "config": "agent_sql",
+          "label": "+ SQL tool + calculator",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.8824,
+            "numeric_accuracy": 0.8462,
+            "refusal_accuracy": 1.0,
+            "must_refuse_recall": 1.0,
+            "false_refusal_rate": 0.0,
+            "confidently_wrong": 0.1333,
+            "citation_precision": 1.0,
+            "citation_hit_rate": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "must_include": 1.0,
+            "faithfulness": 0.8667,
+            "explanation_score": 5.0,
+            "verified_rate": 0.0,
+            "latency_p50_ms": 16,
+            "latency_p95_ms": 28,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 1337,
+            "llm_calls_per_query": 2.06,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.75
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.875
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        },
+        {
+          "config": "agent_full",
+          "label": "+ verifier & repair (FilingLens)",
+          "summary": {
+            "n": 17,
+            "accuracy": 0.8824,
+            "numeric_accuracy": 0.8462,
+            "refusal_accuracy": 0.8824,
+            "must_refuse_recall": 1.0,
+            "false_refusal_rate": 0.1333,
+            "confidently_wrong": 0.0,
+            "citation_precision": 1.0,
+            "citation_hit_rate": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "must_include": 1.0,
+            "faithfulness": 1.0,
+            "explanation_score": 5.0,
+            "verified_rate": 1.0,
+            "latency_p50_ms": 17,
+            "latency_p95_ms": 21,
+            "cost_per_query_usd": 0.0,
+            "tokens_per_query": 1404,
+            "llm_calls_per_query": 2.18,
+            "errors": 0,
+            "by_type": {
+              "calculation": {
+                "n": 4,
+                "accuracy": 0.75
+              },
+              "comparison": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "explanation": {
+                "n": 2,
+                "accuracy": 1.0
+              },
+              "lookup": {
+                "n": 8,
+                "accuracy": 0.875
+              },
+              "out_of_scope": {
+                "n": 1,
+                "accuracy": 1.0
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "updated": "2026-12-16"

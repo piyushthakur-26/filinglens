@@ -574,8 +574,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         latest_path = results_dir / "LATEST.json"
         latest = json.loads(latest_path.read_text())
-        latest.setdefault("ablations", {})[args.suite + tag] = {"date": date.today().isoformat(), "llm": llm.model,
-                                                                "table": table}  # fmt: skip
+        latest.setdefault("ablations", {})[args.suite + tag] = {
+            "date": date.today().isoformat(),
+            "llm": llm.model,
+            "table": table,
+            "rows": [{"config": c.name, "label": label, "summary": summary}
+                     for c, (label, summary) in zip(configs, ablation_rows, strict=True)],
+        }  # fmt: skip
         latest_path.write_text(json.dumps(latest, indent=2, ensure_ascii=False) + "\n")
         write_latest_md(results_dir, latest)
         print(table)

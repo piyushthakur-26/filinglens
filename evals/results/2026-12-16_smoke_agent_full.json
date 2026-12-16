@@ -13,7 +13,7 @@
     "corpora": [
       "fixture"
     ],
-    "git_sha": "e14f8ed",
+    "git_sha": "0b27dba",
     "duration_s": 0.4,
     "llm_cache": null
   },
@@ -81,7 +81,7 @@
       "explanation_score": null,
       "judge_error": null,
       "verification": "verified",
-      "latency_ms": 65,
+      "latency_ms": 66,
       "cost_usd": 0.0,
       "tokens": 1183,
       "llm_calls": 2,
@@ -168,7 +168,7 @@
       "explanation_score": null,
       "judge_error": null,
       "verification": "verified",
-      "latency_ms": 16,
+      "latency_ms": 17,
       "cost_usd": 0.0,
       "tokens": 1160,
       "llm_calls": 2,
@@ -406,7 +406,7 @@
       "explanation_score": null,
       "judge_error": null,
       "verification": "verified",
-      "latency_ms": 19,
+      "latency_ms": 20,
       "cost_usd": 0.0,
       "tokens": 1771,
       "llm_calls": 2,

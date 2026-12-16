@@ -37,6 +37,7 @@ from sse_starlette import EventSourceResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from backend.agent.runner import AgentRunner
+from backend.app.examples import example_questions
 from backend.app.metrics import LiveMetrics
 from backend.app.observability import RequestContextMiddleware, configure_logging, request_id_var
 from backend.app.schemas import AskRequest, CompanyOut, FeedbackRequest, HealthOut, PageOut
@@ -377,6 +378,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return f"/documents/{doc['id']}/pdf{anchor}"
         source = doc.get("source_url") or ""
         return f"{source}{anchor}" if source.startswith("http") else None
+
+    @app.get("/examples", summary="Example questions for the current corpus")
+    async def examples(request: Request) -> list[dict[str, str]]:
+        svc = services(request)
+        return await run_in_threadpool(lambda: example_questions(svc.runner.directory.all()))
 
     @app.get("/documents/{document_id}", summary="Document metadata")
     async def document(document_id: int) -> dict[str, Any]:

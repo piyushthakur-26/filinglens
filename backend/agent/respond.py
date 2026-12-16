@@ -17,7 +17,7 @@ from backend.agent.state import (
 )
 from backend.core.fiscal import fy_label
 from backend.core.metrics import DERIVED_METRICS, metric_name
-from backend.core.numbers import format_amount
+from backend.core.numbers import format_amount, format_indian
 from backend.guardrails.checks import DISCLAIMER
 
 if TYPE_CHECKING:
@@ -45,7 +45,7 @@ class CitationIndex:
         self._by_page: dict[tuple[int, int], Citation] = {}
 
     def _add(self, sid: str, doc_id: int, ticker: str, company: str, year: int, page: int, url: str | None,
-             snippet: str) -> int:  # fmt: skip
+             snippet: str, highlights: list[str] | None = None) -> int:  # fmt: skip
         key = (doc_id, page)
         if key not in self._by_page:
             doc_type = self.doc_types.get(doc_id, "annual_report")
@@ -59,14 +59,18 @@ class CitationIndex:
             cit.source_ids.append(sid)
         if not cit.snippet and snippet:
             cit.snippet = snippet[:600]
+        for h in highlights or []:
+            if h and h not in cit.highlights:
+                cit.highlights.append(h)
         return cit.n
 
     def numbers_for(self, sid: str) -> list[int]:
         if sid in self.facts:
             f = self.facts[sid]
             snippet = f"{metric_name(f.metric)}: {format_amount(f.value, f.unit)}"
+            parts = [p.strip() for p in (f.raw_value or "").split("+") if p.strip()]
             return [self._add(sid, f.document_id, f.ticker, f.company, f.doc_year, f.source_page, f.source_url,
-                              snippet)]  # fmt: skip
+                              snippet, parts or [format_indian(f.value, 0 if float(f.value).is_integer() else 2)])]  # fmt: skip
         if sid in self.calcs:
             out: list[int] = []
             for fid in self.calcs[sid].inputs.values():
@@ -213,6 +217,13 @@ def build_response(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
             nums += [n for n in index.numbers_for(sid) if n not in nums]
         claims.append({**claim.model_dump(), "citations": nums, "status": check.status if check else "unverified",
                        "reason": check.reason if check else ""})  # fmt: skip
+        if claim.value is not None:  # passages: mark the claimed figure as printed (Indian grouping)
+            for n in nums:
+                cit = index.citations[n - 1]
+                if any(sid.startswith("E") for sid in cit.source_ids):
+                    text = format_indian(claim.value, 0 if float(claim.value).is_integer() else 2)
+                    if text not in cit.highlights:
+                        cit.highlights.append(text)
 
     narrative = index.render_markers(draft.narrative)
     numeric_claims = [c for c in claims if c["value"] is not None]

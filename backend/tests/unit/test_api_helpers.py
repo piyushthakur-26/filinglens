@@ -57,3 +57,23 @@ def test_live_metrics_snapshot():
     assert snap["counters"] == {"answers": 6, "cache_hits": 1, "rate_limited": 1}
     assert snap["cache_hit_rate"] == round(1 / 6, 3) and snap["verified_rate"] == 1.0
     assert snap["refusals"] == {"advice": 1} and snap["latency_ms"]["p50"] == 200
+
+
+def test_example_questions_cover_each_capability():
+    from backend.app.examples import example_questions
+    from backend.db.repo import CompanyInfo
+
+    acme = CompanyInfo("ACME", "ACME Ltd", [], "Industrials", "fixture", [2024, 2025], [2023, 2024, 2025])
+    globex = CompanyInfo("GLOBEX", "Globex Ltd", [], "FMCG", "fixture", [2025], [2024, 2025])
+    examples = example_questions([globex, acme])
+    assert [e["kind"] for e in examples] == [
+        "lookup",
+        "trend",
+        "comparison",
+        "growth",
+        "explanation",
+        "guardrail",
+    ]
+    assert examples[0]["question"] == "What was ACME's revenue in FY25?"
+    assert "Compare ACME and Globex" in examples[2]["question"]
+    assert example_questions([]) == []

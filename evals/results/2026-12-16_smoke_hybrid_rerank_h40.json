@@ -13,7 +13,7 @@
     "corpora": [
       "fixture"
     ],
-    "git_sha": "e14f8ed",
+    "git_sha": "0b27dba",
     "duration_s": 0.1,
     "llm_cache": null
   },
@@ -466,7 +466,7 @@
       "explanation_score": 1,
       "judge_error": null,
       "verification": "verified",
-      "latency_ms": 4,
+      "latency_ms": 5,
       "cost_usd": 0.0,
       "tokens": 863,
       "llm_calls": 1,

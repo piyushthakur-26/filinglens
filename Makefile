@@ -8,7 +8,7 @@ HAS_DOCKER := $(shell command -v docker >/dev/null 2>&1 && docker info >/dev/nul
 
 .DEFAULT_GOAL := help
 .PHONY: help setup db db-local db-stop migrate fixtures ingest ingest-fixtures test test-unit cov lint fmt typecheck \
-        eval-smoke eval-full ablation golden review dev api web e2e mcp docker-build clean
+        eval-smoke eval-full ablation golden review dev api web e2e screenshots mcp docker-build clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -107,8 +107,11 @@ else
 	@trap 'kill 0' EXIT; $(MAKE) api & $(MAKE) web & wait
 endif
 
-e2e: ## Playwright e2e smoke test against the running stack
-	cd frontend && npx playwright test
+e2e: ## Playwright e2e (starts API + production web build itself; needs `make ingest-fixtures`)
+	scripts/e2e.sh --project=desktop
+
+screenshots: ## Regenerate docs/screenshots/*.png (desktop + mobile) from the live stack
+	scripts/e2e.sh --project=screenshots
 
 mcp: ## Run the MCP server over stdio
 	$(PY) -m backend.mcp_server

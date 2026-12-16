@@ -118,3 +118,17 @@ def test_get_parser():
     assert get_parser("pdfplumber").name == "pdfplumber"
     with pytest.raises(ValueError):
         get_parser("nope")
+
+
+def test_default_title_is_human_readable() -> None:
+    from backend.ingestion.pipeline import default_title
+
+    assert (
+        default_title({"ticker": "ACME", "company": "ACME Ltd", "fiscal_year": 2025})
+        == "ACME Ltd Annual Report FY25"
+    )
+    assert default_title({"ticker": "AMD", "fiscal_year": 2022, "doc_type": "10k"}) == "AMD 10-K FY22"
+    assert (
+        default_title({"ticker": "X", "fiscal_year": 2024, "doc_type": "investor_deck"})
+        == "X Investor Deck FY24"
+    )

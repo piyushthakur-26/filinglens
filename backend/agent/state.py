@@ -120,6 +120,7 @@ class Citation(BaseModel):
     label: str
     source_url: str | None = None
     snippet: str = ""
+    highlights: list[str] = Field(default_factory=list)  # exact strings to mark on the page in the viewer
 
 
 class ClaimCheck(BaseModel):

@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     langfuse_host: str = "https://cloud.langfuse.com"
 
     pipeline_version: str = Field(
-        default="2026.12", description="Bumped when answers would change; keys the cache."
+        default="2026.12.1", description="Bumped when answers would change; keys the cache."
     )
 
     @property
