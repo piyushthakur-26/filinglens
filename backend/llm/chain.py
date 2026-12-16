@@ -36,7 +36,11 @@ def estimate_cost_usd(usage: LLMUsage) -> float:
 
 
 class FallbackLLM:
-    """Try each provider in order. Transient errors are retried with exponential backoff first."""
+    """Try each provider in order.
+
+    A transient error (overload, timeout, rate limit) moves straight on to the next provider: a fast fallback beats
+    waiting on a busy model. Only the last provider is retried with exponential backoff.
+    """
 
     name = "fallback"
 
@@ -53,13 +57,14 @@ class FallbackLLM:
 
     def complete(self, prompt: RenderedPrompt, *, json_schema: dict[str, Any] | None = None) -> LLMResponse:
         errors: list[str] = []
-        for provider in self.providers:
-            for attempt in range(self.retries + 1):
+        for i, provider in enumerate(self.providers):
+            attempts = self.retries + 1 if i == len(self.providers) - 1 else 1
+            for attempt in range(attempts):
                 try:
                     return provider.complete(prompt, json_schema=json_schema)
                 except TransientLLMError as err:
                     errors.append(f"{provider.name}#{attempt}: {err}")
-                    if attempt < self.retries:
+                    if attempt < attempts - 1:
                         time.sleep(self.base_delay_s * (2**attempt))
                 except LLMError as err:
                     errors.append(f"{provider.name}: {err}")

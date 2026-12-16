@@ -111,6 +111,10 @@ def main() -> None:
         "TRUSTED_PROXY_HOPS": os.environ.get("TRUSTED_PROXY_HOPS") or "1",
         "PDF_BASE_URL": f"https://huggingface.co/datasets/{pdf_dataset}/resolve/main",
         "LOG_LEVEL": "INFO",
+        # Free Gemini tiers get overloaded: try fast models first and give up on a slow one after 30 s.
+        "GEMINI_MODEL": os.environ.get("GEMINI_MODEL")
+        or "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash",
+        "LLM_TIMEOUT_S": os.environ.get("LLM_TIMEOUT_S") or "30",
     }
     for key, value in variables.items():
         api.add_space_variable(repo_id, key, value)

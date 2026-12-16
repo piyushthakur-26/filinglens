@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     llm_provider: Literal["gemini", "groq", "fake", "auto"] = "fake"
     llm_fallback_order: str = "gemini,groq"
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-3.8-flash"
+    # Comma-separated: tried in order, so an overloaded model falls through to the next one quickly.
+    gemini_model: str = "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash"
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"
     llm_timeout_s: float = 45.0

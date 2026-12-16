@@ -9,18 +9,24 @@ from backend.llm.fake import FakeLLM
 from backend.llm.providers import GeminiProvider, GroqProvider
 
 
-def _provider(name: str, settings: Settings, gemini_key: str | None) -> LLMProvider | None:
+def _providers(name: str, settings: Settings, gemini_key: str | None) -> list[LLMProvider]:
+    """Providers for one name. Gemini yields one provider per model in GEMINI_MODEL (a fallback list)."""
     if name == "gemini":
         key = gemini_key or (settings.gemini_api_key.get_secret_value() if settings.gemini_api_key else None)
-        return GeminiProvider(key, settings.gemini_model, settings.llm_timeout_s) if key else None
+        if not key:
+            return []
+        models = [m.strip() for m in settings.gemini_model.split(",") if m.strip()]
+        return [GeminiProvider(key, m, settings.llm_timeout_s) for m in models]
     if name == "groq":
         if not settings.groq_api_key:
-            return None
-        return GroqProvider(
-            settings.groq_api_key.get_secret_value(), settings.groq_model, settings.llm_timeout_s
-        )
+            return []
+        return [
+            GroqProvider(
+                settings.groq_api_key.get_secret_value(), settings.groq_model, settings.llm_timeout_s
+            )
+        ]
     if name == "fake":
-        return FakeLLM()
+        return [FakeLLM()]
     raise LLMError(f"unknown LLM provider {name!r}")
 
 
@@ -40,7 +46,7 @@ def build_llm(settings: Settings, *, user_gemini_key: str | None = None) -> LLMP
             order.insert(0, "gemini")
     else:
         order = [settings.llm_provider]
-    providers = [p for n in order if (p := _provider(n, settings, user_gemini_key)) is not None]
+    providers = [p for n in order for p in _providers(n, settings, user_gemini_key)]
     if not providers:
         raise LLMError(f"No LLM provider has an API key (order={order}). Set keys or LLM_PROVIDER=fake.")
     return FallbackLLM(providers, retries=settings.llm_max_retries)

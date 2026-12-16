@@ -53,11 +53,28 @@ def test_structured_gives_up():
         complete_structured(Scripted("x", ["{}", "{}"]), P, Out)
 
 
-def test_fallback_retries_then_falls_back():
-    a = Scripted("a", [TransientLLMError("429"), TransientLLMError("429")])
+def test_transient_error_falls_back_immediately():
+    # An overloaded model isn't retried while another provider is available: fall through fast.
+    a = Scripted("a", [TransientLLMError("503 high demand")])
     b = Scripted("b", ['{"answer": 1}'])
-    resp = FallbackLLM([a, b], retries=1, base_delay_s=0).complete(P)
-    assert resp.usage.provider == "b" and a.calls == 2
+    resp = FallbackLLM([a, b], retries=2, base_delay_s=0).complete(P)
+    assert resp.usage.provider == "b" and a.calls == 1
+
+
+def test_last_provider_is_retried_with_backoff():
+    a = Scripted("a", [TransientLLMError("503")])
+    b = Scripted("b", [TransientLLMError("429"), TransientLLMError("429"), "ok"])
+    assert FallbackLLM([a, b], retries=2, base_delay_s=0).complete(P).text == "ok"
+    assert a.calls == 1 and b.calls == 3
+
+
+def test_gemini_model_list_becomes_a_chain():
+    from backend.app.settings import Settings
+    from backend.llm.factory import build_llm
+
+    s = Settings(llm_provider="auto", gemini_api_key="k", gemini_model="m1, m2,m3", groq_api_key=None)
+    llm = build_llm(s)
+    assert [p.model for p in llm.providers] == ["m1", "m2", "m3"]
 
 
 def test_fallback_permanent_error_skips_retries():
