@@ -10,11 +10,9 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Protocol, TypeVar, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ValidationError
-
-T = TypeVar("T", bound=BaseModel)
 
 
 class LLMError(RuntimeError):
@@ -93,7 +91,7 @@ def parse_json_object(text: str) -> Any:
         raise
 
 
-def complete_structured(
+def complete_structured[T: BaseModel](
     llm: LLMProvider, prompt: RenderedPrompt, schema: type[T], *, repair_attempts: int = 1
 ) -> tuple[T, list[LLMUsage]]:
     """Call `llm` and validate the reply against a Pydantic `schema`.

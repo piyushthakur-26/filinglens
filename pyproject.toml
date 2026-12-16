@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Agentic research analyst for Indian listed companies: cited, verified answers from annual reports."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.12,<3.14"
 # Runtime ("serve") dependencies. Kept free of Docling/torch so the Cloud Run image stays small.
 dependencies = [
     "fastapi>=0.115",
@@ -69,7 +69,7 @@ default-groups = ["dev", "ingest", "eval"]
 
 [tool.ruff]
 line-length = 110
-target-version = "py311"
+target-version = "py312"
 extend-exclude = ["references", "frontend", "backend/db/migrations/versions"]
 
 [tool.ruff.lint]
