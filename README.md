@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <b>Live demo:</b> <a href="https://filinglens-gamma.vercel.app">filinglens-gamma.vercel.app</a> (API: <a href="https://filinglens-api-3qxn.onrender.com/docs">Render</a>; the free API sleeps when idle, so the first answer can take ~1 min) ·
+  <b>Live demo:</b> <a href="https://filinglens-gamma.vercel.app">filinglens-gamma.vercel.app</a> (API: <a href="https://filinglens-api-3qxn.onrender.com/docs">Render</a>; free tiers: a keep-warm ping stops the API sleeping, but a fresh question takes ~5–20 s) ·
   <a href="docs/SPEC.md">Spec</a> · <a href="evals/results/LATEST.md">Eval results</a> · <a href="docs/adr/">Design decisions</a> · <a href="docs/deployment.md">Deployment</a>
 </p>
 
@@ -116,9 +116,26 @@ flowchart LR
 
 ## Results
 
-> These numbers are from the **fixture corpus** (two fictional companies, 17 golden questions) with the offline
-> FakeLLM: what CI runs on every push. They test the *pipeline*, not model quality. Real-data numbers (Indian
-> annual reports with Gemini) come after real PDFs are ingested; see [`docs/TODO-HUMAN.md`](docs/TODO-HUMAN.md).
+**Real annual reports.** 25 hand-checked questions on the FY25 annual reports of Infosys, HDFC Bank and Maruti
+Suzuki (1,195 pages), answered live by Gemini 3.5 Flash-Lite (Groq fallback) on free tiers
+([`evals/datasets/india_golden.jsonl`](evals/datasets/india_golden.jsonl),
+[run](evals/results/2026-12-17_india_agent_full.json)):
+
+| Accuracy | Confidently wrong ↓ | Numeric ±1% | Citation precision | Hit@5 | Faithfulness (judge) | p50 / p95 latency |
+|---:|---:|---:|---:|---:|---:|---:|
+| **92%** (23/25) | **0%** | 95% | 94% | 91% | 95% | 7.7 s / 20.1 s |
+
+By type: lookups 13/14, calculations 4/4, comparisons 2/2, explanations 2/3, refusals 2/2. Every answer it gave
+was verified against its cited pages. The two misses were honest non-answers, not wrong ones. One was an LLM
+outage (every free-tier provider was rate-limited at that moment). In the other, retrieval missed Infosys's
+large-deal TCV, which is printed only in an infographic whose extracted text is jumbled.
+
+An earlier run scored 25/25 and was **wrong**. One answer gave Maruti's FY24 profit as FY25's: the number was
+"on the cited page" (in the prior-year column), so the verifier passed it, and only the LLM judge noticed. Fixing
+that (see below) is worth more than the extra two points.
+
+> The tables below are from the **fixture corpus** (two fictional companies, 17 questions) with the offline
+> FakeLLM: what CI runs on every push. They isolate what each *component* adds, not model quality.
 
 **Pipeline ablation: one component added at a time** (`make ablation`; full tables in [`evals/results/`](evals/results/))
 
@@ -164,6 +181,16 @@ The full log is in [`docs/lessons.md`](docs/lessons.md). Highlights:
 - **Correct debt-to-equity answers failed verification.** Total debt is a sum (2,900 + 820), so 3,720 never
   appears on the page. Facts now carry their parts, and the verifier accepts a sum only when every part is printed
   and they add up.
+- **Real reports broke the extractor seven ways.** Infosys's profit came out as a US$ highlights figure, HDFC
+  Bank's figures were 10,000× too big (its statements are in ₹ '000), Maruti's side-by-side statements were
+  interleaved, and a regex backtracked for minutes on one long line. Figures now come only from the primary
+  statements, found by title, with scope and unit per statement (ADR 0009). Every stored value now matches the
+  published one.
+- **A wrong-year answer passed verification.** On side-by-side pages, table detection took the FY25 column as a
+  "table" and left FY24 in the prose, so a chunk read "For the Year Ended March 31, 2025 … Profit 134,882". That
+  is the FY24 figure, and it was printed on the cited page. Those pages are now chunked per statement. The
+  verifier also rejects any number from a fetched fact's row that isn't the fact (the other column), and tells
+  the repair step which fact to use.
 - **The reranker made retrieval worse** on financial tables: it prefers prose *about* revenue over the table
   *containing* it. It's now pluggable and will be chosen by measurement.
 
@@ -195,7 +222,7 @@ PDFs to `data/raw/` (see [`docs/TODO-HUMAN.md`](docs/TODO-HUMAN.md)), then run `
 
 | Command | What it does |
 |---|---|
-| `make test` · `make cov` | 189 backend tests (unit + integration against real Postgres), 92% coverage |
+| `make test` · `make cov` | 209 backend tests (unit + integration against real Postgres), 92% coverage |
 | `make lint` · `make typecheck` | ruff, mypy `--strict` |
 | `make eval-smoke` | the CI eval gate |
 | `make ablation` | retrieval + pipeline ablations (clean and with injected hallucinations) |
@@ -257,13 +284,16 @@ Then ask *"Use FilingLens to compare Infosys and Maruti Suzuki net profit margin
 - Covers only the reports that have been ingested; it doesn't fetch filings (NSE/BSE are never scraped).
 - Figures are as published; later restatements are not reconciled.
 - PDF table extraction is imperfect. Unusual layouts can be missed, and then the agent searches text or declines.
+  Figures printed only in infographics are often unreadable as text.
+- A number backed only by a text chunk is checked for *presence* on the page, not for meaning.
+- Three companies, one year each (FY24 only as the comparative column), so far.
 - Explanations summarise what management wrote; they are not independent analysis.
 - The public demo runs on free LLM tiers with a daily budget. You can add your own free Gemini key in the UI.
 - **Not investment advice.** It will not tell you to buy or sell anything.
 
 ## Roadmap
 
-- Ingest 30 reports (Nifty 50 constituents across sectors) and publish India golden-set + FinanceBench numbers
+- Grow from 3 to 30 reports (Nifty 50 constituents across sectors) and the India golden set to 100 items; FinanceBench numbers
 - Quarterly results and investor presentations as additional document types
 - Segment-level financials and peer-comparison tables
 - Human-in-the-loop review queue for low-confidence extractions

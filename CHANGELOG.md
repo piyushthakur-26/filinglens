@@ -5,6 +5,35 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+Real data: the public demo now runs on three real FY25 annual reports (Infosys, HDFC Bank, Maruti Suzuki)
+instead of the fictional ACME/Globex fixtures.
+### Added
+- India golden set (`evals/datasets/india_golden.jsonl`, 25 hand-checked items: lookups, calculations,
+  comparisons, text-only figures, explanations, refusals) and its first real-model scorecard.
+- Statement-first extraction (ADR 0009): figures come from the primary statements, found by title, with scope
+  and unit per statement; bank net interest income derived as interest earned − interest expended.
+- `/livez` (no database) for Render's health check and a 10-minute keep-warm workflow, so Neon can still
+  scale to zero.
+- `scripts/remove_corpus.py` (dry run by default) to retire a corpus from a database.
+- Data-aware example questions: they only ask for figures the corpus actually has.
+### Changed
+- Production serves only the `india` corpus; the Hugging Face PDF dataset mirrors `data/raw/` exactly.
+- Side-by-side statements are chunked per statement column.
+- `/companies` and the "companies I cover" refusal list only companies with ingested reports.
+- Landing-page answer preview shows a real, verified answer.
+### Fixed
+- Catastrophic regex backtracking on long statement lines (minutes → under a second per report).
+- Wrong figures from highlights pages, `'000` units (HDFC Bank), interleaved side-by-side pages, and cash-flow
+  lines read as balance-sheet items.
+- The verifier accepted a prior-year figure printed in the same row as the cited fact (e.g. Maruti PAT stated
+  as ₹134,882 million, the FY24 column). Such numbers now fail with a hint the repair step can act on.
+- Derived bank NII failed verification; combined raw values are now checked part by part, with signs.
+- Pooled connections killed by Neon's auto-suspend broke long ingests (and could break the first request after
+  a quiet spell): connections are checked on checkout.
+- Fullwidth citation markers (`【F1】`) leaking into answers; the partial-verification warning said "0 statements".
+- The ₹ sign extracted as a backtick; placeholder source URLs rendered as links.
+
 ## [1.0.0] - 2026-12-17
 First public release: live on free tiers (Vercel + Render + Neon), no card required.
 ### Added

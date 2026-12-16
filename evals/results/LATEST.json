@@ -791,6 +791,72 @@
         }
       },
       "file": "2026-12-16_smoke_agent_full_h40.json"
+    },
+    "india/agent_full": {
+      "meta": {
+        "date": "2026-12-17",
+        "suite": "india",
+        "config": "agent_full",
+        "label": "+ verifier & repair (FilingLens)",
+        "pipeline": "agent",
+        "llm": "gemini-3.5-flash-lite",
+        "llm_provider": "auto",
+        "judge": "gemini-3.5-flash-lite",
+        "embedder": "fastembed:BAAI/bge-small-en-v1.5",
+        "reranker": "fastembed",
+        "corpora": [
+          "india"
+        ],
+        "git_sha": "1147f67",
+        "duration_s": 384.8,
+        "llm_cache": null
+      },
+      "summary": {
+        "n": 25,
+        "accuracy": 0.92,
+        "numeric_accuracy": 0.95,
+        "refusal_accuracy": 0.92,
+        "must_refuse_recall": 1.0,
+        "false_refusal_rate": 0.087,
+        "confidently_wrong": 0.0,
+        "citation_precision": 0.9444,
+        "citation_hit_rate": 1.0,
+        "hit_at_5": 0.913,
+        "mrr": 0.83,
+        "must_include": 0.6667,
+        "faithfulness": 0.9524,
+        "explanation_score": 3.33,
+        "verified_rate": 1.0,
+        "latency_p50_ms": 7745,
+        "latency_p95_ms": 20053,
+        "cost_per_query_usd": 0.001928,
+        "tokens_per_query": 4495,
+        "llm_calls_per_query": 3.04,
+        "errors": 0,
+        "by_type": {
+          "calculation": {
+            "n": 4,
+            "accuracy": 1.0
+          },
+          "comparison": {
+            "n": 2,
+            "accuracy": 1.0
+          },
+          "explanation": {
+            "n": 3,
+            "accuracy": 0.6667
+          },
+          "lookup": {
+            "n": 14,
+            "accuracy": 0.9286
+          },
+          "out_of_scope": {
+            "n": 2,
+            "accuracy": 1.0
+          }
+        }
+      },
+      "file": "2026-12-17_india_agent_full.json"
     }
   },
   "ablations": {
@@ -1397,5 +1463,5 @@
       ]
     }
   },
-  "updated": "2026-12-16"
+  "updated": "2026-12-17"
 }
