@@ -1,0 +1,7 @@
+# Remote image build (no local Docker needed): gcloud builds submit --config=infra/gcp/cloudbuild.yaml .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "-f", "infra/Dockerfile.api", "--target", "serve", "-t", "${_IMAGE}", "."]
+images: ["${_IMAGE}"]
+timeout: 1800s

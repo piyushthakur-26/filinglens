@@ -118,6 +118,19 @@ def test_page_viewer_and_pdf(client):
     assert client.get("/documents/999999").status_code == 404
 
 
+def test_pdf_redirects_to_bucket_when_not_on_server(test_db, tmp_path):
+    with make_client(test_db, raw_pdf_dir=str(tmp_path), extra_pdf_dirs="",
+                     pdf_base_url="https://storage.example.com/reports/") as c:  # fmt: skip
+        doc = c.get("/companies").json()[0]["documents"][0]
+        r = c.get(f"/documents/{doc['id']}/pdf", follow_redirects=False)
+        assert r.status_code == 307
+        assert r.headers["location"].startswith("https://storage.example.com/reports/")
+        assert r.headers["location"].endswith(".pdf") and "//" not in r.headers["location"][8:]
+    with make_client(test_db, raw_pdf_dir=str(tmp_path), extra_pdf_dirs="") as c:
+        doc = c.get("/companies").json()[0]["documents"][0]
+        assert c.get(f"/documents/{doc['id']}/pdf").status_code == 404
+
+
 def test_feedback_validation(client):
     assert client.post("/feedback", json={"rating": 1, "question": "q", "answer": "a"}).status_code == 201
     assert client.post("/feedback", json={"rating": 0}).status_code == 422

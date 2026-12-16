@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     # Proxies in front of the API that append to X-Forwarded-For (Cloud Run: 1). 0 = use the socket peer.
     trusted_proxy_hops: int = 0
     log_level: str = "INFO"
+    # Where PDFs live when they aren't on this server (e.g. a public GCS bucket); /documents/{id}/pdf redirects there.
     pdf_base_url: str = ""
     raw_pdf_dir: str = "data/raw"
     # Extra folders the PDF viewer may serve from (fixtures in dev/CI).

@@ -27,13 +27,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # ---------- models: download ONNX models once, at build time ----------
 FROM deps AS models
 ENV MODEL_CACHE_DIR=/app/models
-RUN /app/.venv/bin/python - <<'PY'
-from fastembed import TextEmbedding
-from fastembed.rerank.cross_encoder import TextCrossEncoder
-
-TextEmbedding("BAAI/bge-small-en-v1.5", cache_dir="/app/models")
-TextCrossEncoder("Xenova/ms-marco-MiniLM-L-6-v2", cache_dir="/app/models")
-PY
+COPY infra/download_models.py /tmp/download_models.py
+RUN /app/.venv/bin/python /tmp/download_models.py
 
 # ---------- ingest: + PDF parsing ----------
 FROM deps AS ingest

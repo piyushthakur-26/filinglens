@@ -1,0 +1,24 @@
+# Source uploaded by `gcloud builds submit` (infra/gcp/deploy.sh). Mirrors .dockerignore: small and secret-free.
+.gcloudignore
+.git
+.github
+.env
+.env.*
+!.env.example
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+.pgdata
+.cache
+references
+frontend
+docs
+data/raw
+data/financebench
+data/fixtures/*.pdf
+evals/.cache
+evals/datasets/candidates.jsonl

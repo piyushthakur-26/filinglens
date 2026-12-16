@@ -13,6 +13,9 @@ versions follow [SemVer](https://semver.org/).
   CI builds and runs them.
 - README (with demo GIF), LICENSE, CONTRIBUTING, SECURITY, issue/PR templates, ADR 0007.
 - Lighthouse 98–100 on all pages, mobile and desktop.
+- Deployment kit: `docs/deployment.md`, `infra/gcp/{setup,budget,deploy,upload_pdfs}.sh`, Cloud Build config,
+  `deploy.yml` (tag → CI → build → migrate job → Cloud Run → smoke test, via Workload Identity Federation),
+  `PDF_BASE_URL` redirect for bucket-hosted PDFs, data-agnostic live Playwright suite (`npm run test:live`).
 ### Changed
 - `PIPELINE_VERSION` → `2026.12.1` (invalidates cached answers without highlights).
 - "I couldn't find this" answers are shown as a not-found notice, matching how the evals score them.

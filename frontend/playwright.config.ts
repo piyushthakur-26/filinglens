@@ -15,7 +15,10 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /(screenshots|demo)\.spec/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /(screenshots|demo|live)\.spec/ },
     { name: "screenshots", use: { ...devices["Desktop Chrome"] }, testMatch: /(screenshots|demo)\.spec/ },
+    // Post-deploy checks against any running site (data-agnostic): E2E_BASE_URL=https://… npm run test:live
+    { name: "live", use: { ...devices["Desktop Chrome"] }, testMatch: /live\.spec/ },
+    { name: "live-mobile", use: { ...devices["Pixel 7"] }, testMatch: /live\.spec/ },
   ],
 });

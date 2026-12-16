@@ -1,0 +1,51 @@
+name: Deploy
+
+# Tag a release (git tag v1.0.0 && git push --tags) or run manually. Tests gate the deploy; Cloud Run is reached
+# through Workload Identity Federation (no service-account keys). Vercel deploys the frontend on push to main.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # OIDC token for Workload Identity Federation
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      PDF_BUCKET: ${{ vars.PDF_BUCKET }}
+      WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+      SEARCH_CORPORA: ${{ vars.SEARCH_CORPORA || 'india,fixture' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push the API image
+        run: |
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+          IMAGE="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/filinglens/api:${GITHUB_SHA::7}"
+          docker buildx build -f infra/Dockerfile.api --target serve -t "$IMAGE" --push \
+            --cache-from type=gha,scope=api --cache-to type=gha,mode=max,scope=api .
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      - name: Migrate, deploy, smoke test
+        run: infra/gcp/deploy.sh

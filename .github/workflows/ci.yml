@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # reused by deploy.yml as the test gate
 
 concurrency:
   group: ci-${{ github.ref }}

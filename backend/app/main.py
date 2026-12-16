@@ -24,10 +24,11 @@ from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from langgraph.checkpoint.postgres import PostgresSaver
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
@@ -404,14 +405,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         return await run_in_threadpool(load)
 
-    @app.get("/documents/{document_id}/pdf", summary="The source PDF (when present on the server)")
-    async def pdf(document_id: int) -> FileResponse:
+    @app.get(
+        "/documents/{document_id}/pdf", summary="The source PDF (local file, or a redirect to PDF_BASE_URL)"
+    )
+    async def pdf(document_id: int) -> Response:
         doc = await run_in_threadpool(_document_or_404, document_id)
-        path = find_pdf(settings, doc.get("file_name"))
-        if path is None:
-            raise HTTPException(404, "PDF not available on this server.")
-        return FileResponse(path, media_type="application/pdf", filename=path.name,
-                            content_disposition_type="inline")  # fmt: skip
+        file_name = doc.get("file_name")
+        path = find_pdf(settings, file_name)
+        if path is not None:
+            return FileResponse(path, media_type="application/pdf", filename=path.name,
+                                content_disposition_type="inline")  # fmt: skip
+        if settings.pdf_base_url and file_name and Path(file_name).name == file_name:
+            return RedirectResponse(
+                f"{settings.pdf_base_url.rstrip('/')}/{quote(file_name)}", status_code=307
+            )
+        raise HTTPException(404, "PDF not available on this server.")
 
     @app.post("/feedback", status_code=201, summary="Rate an answer")
     @limiter.limit(lambda: settings.rate_limit)

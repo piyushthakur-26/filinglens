@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test --project=desktop",
-    "screenshots": "playwright test --project=screenshots"
+    "screenshots": "playwright test --project=screenshots",
+    "test:live": "playwright test --project=live --project=live-mobile"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

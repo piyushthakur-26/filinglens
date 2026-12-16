@@ -2,6 +2,10 @@
 # Serve entrypoint. Migrations run only when RUN_MIGRATIONS=true (a one-off job or local compose),
 # never implicitly on every Cloud Run instance start.
 set -eu
+# `migrate`: apply migrations and exit (Cloud Run job `filinglens-migrate`, run by the deploy workflow).
+if [ "${1:-}" = "migrate" ]; then
+  exec python -m alembic -c backend/db/alembic.ini upgrade head
+fi
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
   python -m alembic -c backend/db/alembic.ini upgrade head
 fi

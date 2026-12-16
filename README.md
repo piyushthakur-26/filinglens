@@ -20,7 +20,7 @@
 
 <p align="center">
   <b>Live demo:</b> <i>coming with the deployment (Phase 12)</i> ·
-  <a href="docs/SPEC.md">Spec</a> · <a href="evals/results/LATEST.md">Eval results</a> · <a href="docs/adr/">Design decisions</a>
+  <a href="docs/SPEC.md">Spec</a> · <a href="evals/results/LATEST.md">Eval results</a> · <a href="docs/adr/">Design decisions</a> · <a href="docs/deployment.md">Deployment</a>
 </p>
 
 <p align="center">
