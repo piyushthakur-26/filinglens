@@ -21,6 +21,15 @@ def test_client_ip_ignores_spoofed_forwarded_for_entries():
     assert client_ip(make_request(None), trusted_hops=1) == "10.0.0.9"
 
 
+def test_client_ip_behind_render_cloudflare_chain():
+    # Render: "<spoofed…>, <client>, <Cloudflare egress>, <Render internal>" (measured live; ADR 0008)
+    req = make_request("6.6.6.6, 198.51.100.4, 162.158.142.28, 10.28.13.52")
+    assert client_ip(req, trusted_hops=3) == "198.51.100.4"
+    assert (
+        client_ip(make_request("198.51.100.4, 162.158.142.28, 10.28.13.52"), trusted_hops=3) == "198.51.100.4"
+    )
+
+
 def test_find_pdf_refuses_path_traversal(tmp_path: Path):
     (tmp_path / "acme.pdf").write_bytes(b"%PDF-1.4")
     settings = Settings(raw_pdf_dir=str(tmp_path), extra_pdf_dirs="")

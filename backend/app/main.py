@@ -67,7 +67,7 @@ _CACHEABLE_REFUSALS = {None, "advice", "abuse", "out_of_scope", "no_data", "empt
 def client_ip(request: Request, trusted_hops: int) -> str:
     """Client address for rate limiting.
 
-    Behind N trusted proxies (Render, Cloud Run: 1) the real client is the N-th entry from the right of
+    Behind N trusted proxies (Cloud Run: 1, Render: 3) the real client is the N-th entry from the right of
     X-Forwarded-For; entries further left are client-controlled and ignored.
     """
     if trusted_hops > 0:

@@ -114,3 +114,13 @@ A running log of real problems hit while building FilingLens. The README summari
   answers.
 - **Lesson:** check a free tier's terms right before deploying, not when planning, and measure peak RSS under
   real queries before picking an instance size.
+
+## 2026-12-17 — Rate limiting keyed on the proxy, not the visitor
+- **Symptom:** on Render, the limiter's log showed every request keyed on `10.28.13.52`. That is one shared
+  bucket for all visitors, so a single busy user could lock everyone out.
+- **Cause:** `TRUSTED_PROXY_HOPS=1` assumed a single proxy. Render puts Cloudflare *and* its own proxy in front,
+  so the right-most `X-Forwarded-For` entry is Render's internal IP and the next one is a Cloudflare egress IP.
+- **Fix:** `TRUSTED_PROXY_HOPS=3`, found by redeploying with 2 and then 3 (deploy-only, no rebuild) and reading
+  the key in the logs. A spoofed `X-Forwarded-For` still can't dodge the limit.
+- **Lesson:** never guess proxy depth. Measure it on the real host, and test both properties: one key per
+  visitor, and spoofing has no effect.

@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     daily_request_cap: int = 500
     max_question_chars: int = 1000
     max_request_bytes: int = 16_384
-    # Proxies in front of the API that append to X-Forwarded-For (Render, Cloud Run: 1). 0 = use the socket peer.
+    # Proxies in front of the API that append to X-Forwarded-For (Cloud Run: 1, Render: 3). 0 = use the socket peer.
     trusted_proxy_hops: int = 0
     log_level: str = "INFO"
     # Where PDFs live when they aren't on this server (e.g. a public GCS bucket); /documents/{id}/pdf redirects there.

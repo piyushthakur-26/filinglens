@@ -50,6 +50,14 @@ def test_health_reports_database(client):
     assert body["embedder"] == "hash-v1-384"
 
 
+def test_responses_carry_security_headers(client):
+    headers = client.get("/health").headers
+    assert headers["x-content-type-options"] == "nosniff"
+    assert headers["x-frame-options"] == "DENY"
+    assert headers["referrer-policy"] == "no-referrer"
+    assert headers["strict-transport-security"].startswith("max-age=")
+
+
 def test_companies_lists_documents(client):
     companies = {c["ticker"]: c for c in client.get("/companies").json()}
     assert set(companies) == {"ACME", "GLOBEX"}

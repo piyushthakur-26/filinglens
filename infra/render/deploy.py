@@ -61,8 +61,11 @@ def environment() -> list[dict[str, str]]:
         "LLM_PROVIDER": os.environ.get("LLM_PROVIDER") or "auto",
         "CORS_ORIGINS": os.environ.get("WEB_ORIGIN") or "http://localhost:3000",
         "SEARCH_CORPORA": os.environ.get("SEARCH_CORPORA") or "india,fixture",
-        # Render's load balancer appends the caller's address to X-Forwarded-For; trust that one hop only.
-        "TRUSTED_PROXY_HOPS": os.environ.get("TRUSTED_PROXY_HOPS") or "1",
+        # Render's chain is Cloudflare → Render proxy → app, and X-Forwarded-For arrives as
+        # "<client-supplied…>, <real client>, <Cloudflare>, <Render internal>". The real client is 3rd from the
+        # right; entries further left are spoofable and ignored. Verified live from the rate limiter's log
+        # key: 1 = Render internal IP, 2 = Cloudflare IP, 3 = the caller.
+        "TRUSTED_PROXY_HOPS": os.environ.get("TRUSTED_PROXY_HOPS") or "3",
         "PDF_BASE_URL": f"https://huggingface.co/datasets/{pdf_dataset}/resolve/main",
         "LOG_LEVEL": "INFO",
         # Free Gemini tiers get overloaded: try fast models first and give up on a slow one after 30 s.

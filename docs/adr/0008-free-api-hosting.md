@@ -29,6 +29,8 @@ We tried three:
 - The first visit after idle waits about 60 s. That is acceptable for a portfolio demo, and the UI says so.
 - 0.1 CPU makes uncached answers CPU-light but LLM-bound. Retrieval (embed + rerank of ~30 candidates) adds
   roughly 1–2 s on this plan.
-- Rate limiting keys on the right-most `X-Forwarded-For` entry (`TRUSTED_PROXY_HOPS=1`), the address that
-  Render's load balancer saw. Values the client spoofs to the left are ignored (checked after deploy; see
-  `docs/deployment.md`).
+- Rate limiting needs `TRUSTED_PROXY_HOPS=3` on Render. Requests pass through Cloudflare, then Render's proxy,
+  so `X-Forwarded-For` ends with `…, <client>, <Cloudflare>, <Render internal 10.x>`. We measured this live from
+  the limiter's log key: with 1 hop every visitor shared Render's internal IP (one global bucket), and with 2
+  they shared a Cloudflare egress IP. With 3, the key is the caller's address, and spoofed entries to the left
+  are ignored. Sending 12 requests, each with a different fake `X-Forwarded-For`, still hit 429 after 10.
