@@ -171,3 +171,30 @@ def test_statement_rows_have_no_catastrophic_backtracking():
     # the ordinary shape still parses
     rows = statement_lines("FY 2024-25 FY 2023-24\nRevenue from operations 24 1,62,990 1,53,670")
     assert [(r.label, r.values) for r in rows] == [("Revenue from operations", ["1,62,990", "1,53,670"])]
+
+
+def test_rupee_glyph_extracted_as_backtick_is_restored():
+    from backend.ingestion.parse import _clean
+
+    assert _clean("Net Interest Income grew to ` 1,22,670.1 crore (` in ‘000)") == (
+        "Net Interest Income grew to ₹ 1,22,670.1 crore (₹ in ‘000)"
+    )
+
+
+def test_side_by_side_statements_are_chunked_per_column():
+    """Real case (Maruti FY25 p198): table detection took the FY25 column as a 'table', so the prose chunk paired
+    'For the Year Ended March 31, 2025' with the FY24 figures and the model read FY24 profit as FY25's."""
+    from pathlib import Path
+
+    from backend.ingestion.parse import ParsedDocument, ParsedTable
+
+    pl = ("Consolidated Statement of Profit And Loss\nFor the Year Ended March 31, 2025\n(in ₹ million)\n"
+          "Year ended Year ended\nMarch 31, 2025 March 31, 2024\nIX Profit for the year 145,002 134,882")  # fmt: skip
+    bs = "Consolidated Balance Sheet\nAs at March 31, 2025\n(in ₹ million)\nTotal assets 1,319,718 1,153,508"
+    page = ParsedPage(
+        page_no=198, text=bs + "\n" + pl, prose="For the Year Ended March 31, 2025\nIX Profit for the year 134,882",
+        tables=[ParsedTable(page_no=198, rows=[["2025"], ["145,002"]], title="")], columns=[bs, pl],
+    )  # fmt: skip
+    chunks = chunk_document(ParsedDocument(path=Path("x.pdf"), pages=[page], parser="test"))
+    assert [c.content for c in chunks] == [bs, pl]
+    assert all(c.is_table and c.page_no == 198 for c in chunks)

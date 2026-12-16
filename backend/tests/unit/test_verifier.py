@@ -91,6 +91,23 @@ def test_summed_fact_verified_by_parts():
     assert Verifier([wrong], [], [], page).verify(draft).status == "unverified"
 
 
+def test_bank_net_interest_income_verified_as_a_difference():
+    """NII isn't printed on a bank's P&L: it is interest earned minus interest expended, both on the page."""
+    page = {
+        (1, 9): "(₹ in crore)\nInterest earned 336,367.43 283,649.02\nInterest expended 183,894.20 154,138.55"
+    }
+    f = fact("F1", "net_interest_income", 152473.23, 1, 9, raw="336,367.43 - 183,894.20")
+    draft = AnswerDraft(
+        narrative="NII [F1]",
+        claims=[Claim(text="NII ₹1,52,473.23 crore", value=152473.23, unit="INR crore", sources=["F1"])],
+    )
+    assert Verifier([f], [], [], page).verify(draft).status == "verified"
+    added = fact("F1", "net_interest_income", 152473.23, 1, 9, raw="336,367.43 + 183,894.20")
+    assert Verifier([added], [], [], page).verify(draft).status == "unverified"  # signs matter
+    off_page = fact("F1", "net_interest_income", 152473.23, 1, 9, raw="336,367.43 - 183,894.20 - 12,345")
+    assert Verifier([off_page], [], [], page).verify(draft).status == "unverified"  # 12,345 isn't printed
+
+
 def test_citation_rules_and_narrative():
     v = Verifier([fact("F1", "revenue", 12450, 1, 4)], [], [ev("E1", 1, 2)], PAGES)
     no_cite = AnswerDraft(
@@ -123,3 +140,68 @@ def test_insufficient_answer_is_not_applicable():
         Verifier([], [], [], {}).verify(AnswerDraft(narrative="Not found", insufficient=True)).status
         == "not_applicable"
     )
+
+
+def test_prior_year_figure_on_a_statement_page_does_not_back_a_narrative_number():
+    """Real case (Maruti FY25): '₹134,882 million' is FY24's PAT (13,488.2 crore) from the comparative column of
+    the cited statement page. Being printed somewhere on that page must not verify it as FY25's figure."""
+    page = {
+        (
+            1,
+            9,
+        ): "(₹ in crore)\nProfit for the year 14,500.2 13,488.2\nRevenue from operations 152,913.0 141,858.2"
+    }
+    f = fact("F1", "pat", 14500.2, 1, 9)
+    claim = Claim(text="PAT was ₹14,500.2 crore", value=14500.2, unit="INR crore", sources=["F1"])
+    wrong = AnswerDraft(
+        narrative="FY25 PAT was ₹134,882 million [F1] (₹14,500.2 crore [F1]).", claims=[claim]
+    )
+    report = Verifier([f], [], [], page).verify(wrong)
+    assert report.status == "partial" and any("134,882" in i for i in report.issues)
+    restated = AnswerDraft(narrative="FY25 PAT was ₹145,002 million [F1] (₹14,500.2 crore).", claims=[claim])
+    assert Verifier([f], [], [], page).verify(restated).status == "verified"  # same figure, other unit
+
+
+def test_fullwidth_citation_markers_are_normalised():
+    draft = AnswerDraft(narrative="EPS was ₹461.2【F1】 and margin 9.48% 【F1, C2】.", claims=[])
+    assert draft.narrative == "EPS was ₹461.2[F1] and margin 9.48% [F1, C2]."
+
+
+def test_other_year_column_of_a_cited_row_is_rejected_even_with_evidence():
+    """Real case (Maruti FY25, ₹ million statements): the claim cited the FY25 fact *and* a text chunk of the
+    same page, and the chunk 'supported' 134,882 - the FY24 column of the same row."""
+    page_text = "(in ₹ million, unless otherwise stated)\nIX Profit for the year (VII - VIII) 145,002 134,882"
+    pages = {(1, 198): page_text}
+    f = fact("F1", "pat", 14500.2, 1, 198, raw="145,002")
+    chunk = ev("E1", 1, 198, content=page_text)
+    wrong = AnswerDraft(
+        narrative="FY25 PAT was ₹134,882 million [F1][E1].",
+        claims=[
+            Claim(text="FY25 PAT ₹134,882 million", value=134882, unit="INR million", sources=["F1", "E1"])
+        ],
+    )
+    assert Verifier([f], [], [chunk], pages).verify(wrong).status == "unverified"
+    # The real answer split it: the right figure cited the fact, the wrong one cited only the page's text chunk.
+    split = AnswerDraft(
+        narrative="FY25 PAT was ₹134,882 million [E1], i.e. ₹14,500.2 crore [F1].",
+        claims=[
+            Claim(text="FY25 PAT ₹134,882 million", value=134882, unit="INR million", sources=["E1"]),
+            Claim(text="FY25 PAT ₹14,500.2 crore", value=14500.2, unit="INR crore", sources=["F1"]),
+        ],
+    )
+    assert Verifier([f], [], [chunk], pages).verify(split).status == "partial"
+    # ...but when the agent fetched the FY24 fact too (a growth question), that column is a fact of its own.
+    fy24 = fact("F2", "pat", 13488.2, 1, 198, raw="134,882").model_copy(update={"fiscal_year": 2024})
+    prior = AnswerDraft(
+        narrative="PAT rose from ₹134,882 million [F2] to ₹145,002 million [F1].",
+        claims=[
+            Claim(text="FY24 PAT ₹134,882 million", value=134882, unit="INR million", sources=["F2", "E1"])
+        ],
+    )
+    assert Verifier([f, fy24], [], [chunk], pages).verify(prior).status == "verified"
+    for value, unit in [(145002, "INR million"), (14500.2, "INR crore"), (145002, None)]:
+        right = AnswerDraft(
+            narrative="FY25 PAT [F1][E1].",
+            claims=[Claim(text="FY25 PAT", value=value, unit=unit, sources=["F1", "E1"])],
+        )
+        assert Verifier([f], [], [chunk], pages).verify(right).status == "verified", (value, unit)

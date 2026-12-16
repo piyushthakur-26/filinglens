@@ -11,9 +11,10 @@ therefore cannot invent a page number.
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Any, Literal, TypedDict
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 QuestionType = Literal["lookup", "calculation", "comparison", "explanation", "out_of_scope"]
 
@@ -106,6 +107,15 @@ class AnswerDraft(BaseModel):
     narrative: str = Field(description="Short markdown answer citing sources inline like [F1] or [E2]")
     claims: list[Claim] = Field(default_factory=list)
     insufficient: bool = Field(default=False, description="True if the sources do not answer the question")
+
+    @field_validator("narrative")
+    @classmethod
+    def _ascii_markers(cls, narrative: str) -> str:
+        """Models sometimes cite with fullwidth brackets (【F1】); make them ordinary markers ([F1])."""
+        return _ODD_MARKER.sub(lambda m: f"[{m.group(1)}]", narrative)
+
+
+_ODD_MARKER = re.compile(r"[【［〔〖]\s*([FCE]\d+(?:\s*[,;]\s*[FCE]\d+)*)\s*[】］〕〗]")
 
 
 class Citation(BaseModel):

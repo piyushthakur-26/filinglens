@@ -3,6 +3,7 @@
 Rules:
   * A chunk never spans pages, so every chunk has one exact page to cite.
   * Each table is its own chunk (never split), prefixed with its heading/unit line so numbers keep their unit.
+  * Side-by-side statements are chunked per statement column, so a title never pairs with the wrong year.
   * Prose is packed paragraph by paragraph up to ~600 tokens with ~80 tokens of overlap.
 """
 
@@ -90,11 +91,35 @@ def _pack(paragraphs: list[str]) -> list[str]:
     return chunks
 
 
+STATEMENT_HEADER_LINES = 6  # title, scope/date, unit, column headings: repeated in every part
+
+
+def _statement_parts(column: str) -> list[str]:
+    """A financial statement as one chunk, or split by lines with its header lines repeated in each part."""
+    lines = [ln for ln in column.splitlines() if ln.strip()]
+    text = "\n".join(lines)
+    if len(text.strip()) < 20:
+        return []
+    if approx_tokens(text) <= MAX_TABLE_TOKENS:
+        return [text]
+    header, body = lines[:STATEMENT_HEADER_LINES], lines[STATEMENT_HEADER_LINES:]
+    step = max(10, len(body) * MAX_TABLE_TOKENS // approx_tokens(text))
+    return ["\n".join([*header, *body[i : i + step]]) for i in range(0, len(body), step)]
+
+
 def chunk_document(doc: ParsedDocument) -> list[Chunk]:
     chunks: list[Chunk] = []
     section: str | None = None
     for page in doc.pages:
         section = _section_from(page.text) or section
+        if page.columns:
+            # Two statements side by side: table detection splits such a page arbitrarily (e.g. the current
+            # year's column becomes a "table" and the prior year's stays in the prose), and a chunk then pairs a
+            # statement's title with the wrong year's figures. Chunk each statement's own column instead.
+            for column in page.columns:
+                for text in _statement_parts(column):
+                    chunks.append(Chunk(len(chunks), page.page_no, section, True, text))
+            continue
         titles = "\n".join(t.title for t in page.tables)
         for text in _pack(_split_paragraphs(page.prose)):
             if len(text.strip()) < 20:

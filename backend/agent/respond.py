@@ -23,6 +23,7 @@ from backend.guardrails.checks import DISCLAIMER
 if TYPE_CHECKING:
     from backend.agent.graph import AgentDeps
 
+_PARTS_SEP = re.compile(r"\s+[+-]\s+")
 _MARKER_GROUP = re.compile(r"\[((?:[FCE]\d+)(?:\s*[,;]\s*[FCE]\d+)*)\]")
 _ADJACENT = re.compile(r"\](\s*)\[")
 
@@ -68,7 +69,8 @@ class CitationIndex:
         if sid in self.facts:
             f = self.facts[sid]
             snippet = f"{metric_name(f.metric)}: {format_amount(f.value, f.unit)}"
-            parts = [p.strip() for p in (f.raw_value or "").split("+") if p.strip()]
+            # combined figures ("2,900 + 820", bank NII "earned - expended"): highlight each printed part
+            parts = [p.strip() for p in _PARTS_SEP.split(f.raw_value or "") if p.strip()]
             return [self._add(sid, f.document_id, f.ticker, f.company, f.doc_year, f.source_page, f.source_url,
                               snippet, parts or [format_indian(f.value, 0 if float(f.value).is_integer() else 2)])]  # fmt: skip
         if sid in self.calcs:
@@ -184,7 +186,8 @@ def build_response(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
         base["answer"] = blocked["message"]
         base["refusal"] = blocked
         if blocked.get("kind") == "no_data":
-            covered = ", ".join(c.name for c in deps.directory.all())
+            # only companies with at least one ingested report (the manifest also lists ones still to come)
+            covered = ", ".join(c.name for c in deps.directory.all() if c.years)
             base["answer"] += f"\n\nCompanies I cover: {covered}." if covered else ""
         return base
     if state.get("error") and not state.get("draft"):
@@ -238,7 +241,13 @@ def build_response(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
         )
     elif report.status == "partial":
         bad = sum(1 for c in claims if c["status"] == "unverified")
-        narrative += f"\n\n> ⚠️ {bad} statement{'s' if bad != 1 else ''} could not be verified against the source pages."
+        loose = sum(1 for i in report.issues if i.startswith("narrative"))
+        what = (
+            f"{bad} statement{'s' if bad != 1 else ''}"
+            if bad
+            else f"{loose} number{'s' if loose != 1 else ''} in this answer"
+        )
+        narrative += f"\n\n> ⚠️ {what} could not be verified against the source pages."
     if draft.insufficient and not claims:
         report = VerificationReport(status="not_applicable", issues=report.issues)
 

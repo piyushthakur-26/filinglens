@@ -47,6 +47,44 @@ def claim_scale(unit: str | None) -> str | None:
     return scale if scale in UNIT_SCALE and scale != "unit" else None
 
 
+_TERM_SEP = re.compile(r"\s+([+-])\s+")
+
+
+def _signed_terms(raw_value: str) -> list[tuple[int, float]]:
+    """Split a combined raw value ("a + b", "a - b") into signed numbers; [] if any part isn't a number."""
+    pieces = _TERM_SEP.split(raw_value.strip())
+    terms: list[tuple[int, float]] = []
+    sign = 1
+    for i, piece in enumerate(pieces):
+        if i % 2:
+            sign = -1 if piece == "-" else 1
+            continue
+        value = parse_number(piece)
+        if value is None:
+            return []
+        terms.append((sign, value))
+    return terms
+
+
+def _wrong_column_hint(number: float, fact: Fact) -> str:
+    """Tell the repair step what the number really is and what to state instead."""
+    return (
+        f"{number:g} is another column (another year) of the row printed for {fact.id}, not its "
+        f"FY{fact.fiscal_year % 100} figure; state {fact.id} = {fact.value:g} {fact.unit} instead"
+    )
+
+
+def _same_figure(number: float, unit: str | None, value: float, scale: str | None) -> bool:
+    """`number` (as written, e.g. 134,882 'million') is `value` (in `scale`, e.g. crore)."""
+    if matches_rounded(number, value) or close_enough(number, value):
+        return True
+    if unit and scale and unit in UNIT_SCALE and scale in UNIT_SCALE:
+        return close_enough(convert(number, unit, scale), value) or matches_rounded(
+            convert(number, unit, scale), value
+        )
+    return False
+
+
 def matches_rounded(value: float, target: float) -> bool:
     """`value` is `target` as a human would write it (rounded to 0-2 decimals) or within relative tolerance."""
     if close_enough(value, target):
@@ -95,21 +133,21 @@ class Verifier:
         self._fact_ok: dict[str, bool] = {}
 
     def fact_verified(self, fact_id: str) -> bool:
-        """The fact's value is printed on its page - or, for a total the extractor summed from statement lines
-        (raw_value "2,900 + 820"), every part is printed on the page and the parts add up to the value."""
+        """The fact's value is printed on its page - or, for a figure the extractor combined from statement lines
+        (raw_value "2,900 + 820", or a bank's "interest earned - interest expended"), every part is printed on
+        the page and the signed parts add up to the value."""
         if fact_id not in self._fact_ok:
             fact = self.facts[fact_id]
             page = self.pages.get((fact.document_id, fact.source_page), "")
             ok = bool(page) and number_on_page(fact.value, fact.unit, page)
-            if not ok and page and "+" in fact.raw_value:
-                parts = [parse_number(p) for p in fact.raw_value.split("+")]
-                if all(p is not None for p in parts):
-                    page_units = detect_page_units(page)
-                    scale, src = claim_scale(fact.unit), (page_units[0] if page_units else None)
-                    values = [convert(p, src, scale) if scale and src else p for p in parts if p is not None]
-                    ok = all(number_on_page(v, fact.unit, page) for v in values) and close_enough(
-                        sum(values), fact.value
-                    )
+            terms = _signed_terms(fact.raw_value or "")
+            if not ok and page and len(terms) > 1:
+                page_units = detect_page_units(page)
+                scale, src = claim_scale(fact.unit), (page_units[0] if page_units else None)
+                values = [(sign, convert(v, src, scale) if scale and src else v) for sign, v in terms]
+                ok = all(number_on_page(v, fact.unit, page) for _, v in values) and close_enough(
+                    sum(sign * v for sign, v in values), fact.value
+                )
             self._fact_ok[fact_id] = ok
         return self._fact_ok[fact_id]
 
@@ -131,6 +169,45 @@ class Verifier:
             ev = self.evidence[source_id]
             return number_on_page(number, unit, self.pages.get((ev.document_id, ev.page), ev.content))
         return False
+
+    def _other_column_of_a_fact_row(self, number: float, unit: str | None) -> Fact | None:
+        """`number` sits in the printed row of a fact the agent fetched but is none of the fetched facts: it is
+        that row's other column (usually the prior year). Statement pages print both years, so such a number is
+        never backed by "it's on the page", whichever source (fact or text chunk of that page) the claim cites."""
+        facts = list(self.facts.values())
+        for f in facts:
+            printed = parse_number(f.raw_value or "")
+            if _same_figure(number, claim_scale(unit), f.value, claim_scale(f.unit)) or (
+                printed is not None and close_enough(number, printed)
+            ):
+                return None
+        for fact in facts:
+            raw = (fact.raw_value or "").strip()
+            page = self.pages.get((fact.document_id, fact.source_page), "")
+            if not raw or not page or _TERM_SEP.search(raw):
+                continue
+            lines = page.splitlines()
+            rows = [ln for ln in lines if raw in ln]
+            units = [ln for ln in lines if detect_page_units(ln)]
+            if rows and number_on_page(number, unit, "\n".join(units + rows)):
+                return fact
+        return None
+
+    def _cited_values(self, source_ids: list[str]) -> list[tuple[float, str | None]]:
+        """(value, scale unit) of each verified cited fact, and each cited calculation's result and inputs."""
+        out: list[tuple[float, str | None]] = []
+        for sid in source_ids:
+            if sid in self.facts and self.fact_verified(sid):
+                fact = self.facts[sid]
+                out.append((fact.value, claim_scale(fact.unit)))
+            elif sid in self.calcs:
+                calc = self.calcs[sid]
+                if all(fid in self.facts and self.fact_verified(fid) for fid in calc.inputs.values()):
+                    out.append((calc.result, None))
+                    for name, fid in calc.inputs.items():
+                        if name in calc.values:
+                            out.append((calc.values[name], claim_scale(self.facts[fid].unit)))
+        return out
 
     def _source_pages_text(self, source_ids: list[str]) -> str:
         texts = []
@@ -176,31 +253,46 @@ class Verifier:
                     issues.append(f"claim {i + 1}: text not supported by the cited pages")
                 continue
             missing = []
+            wrong_column: list[str] = []
             for number in numbers:
                 n_checked += 1
-                if any(self._supported(number, claim.unit, s) for s in claim.sources):
+                if clash := self._other_column_of_a_fact_row(number, claim.unit):
+                    missing.append(number)
+                    wrong_column.append(_wrong_column_hint(number, clash))
+                elif any(self._supported(number, claim.unit, s) for s in claim.sources):
                     n_ok += 1
                     verified_values.append(number)
                 else:
                     missing.append(number)
             if missing:
                 reason = "numbers not found in cited sources: " + ", ".join(f"{m:g}" for m in missing)
+                if wrong_column:
+                    reason += " (" + "; ".join(wrong_column) + ")"
                 checks.append(ClaimCheck(claim_index=i, status="unverified", reason=reason))
                 issues.append(f"claim {i + 1}: {reason}")
             else:
                 checks.append(ClaimCheck(claim_index=i, status="verified"))
 
-        # Narrative numbers must be backed by a verified claim or appear on a cited page.
+        # Narrative numbers must be backed by a verified claim, by a cited fact or calculation (its value, result
+        # or inputs), or appear on a cited *evidence* page. A statement page cited for a fact also prints the
+        # prior year and dozens of other lines, so "somewhere on that page" is not evidence for a number.
         cited_ids = sorted({s for c in draft.claims for s in c.sources if s in known})
-        cited_text = self._source_pages_text(cited_ids)
+        cited_text = self._source_pages_text([s for s in cited_ids if s in self.evidence])
+        backing = self._cited_values(cited_ids)
         for m in extract_numbers(_MARKER_RE.sub(" ", draft.narrative)):
             if float(m.value).is_integer() and 0 <= m.value <= 3:
                 continue
             if any(matches_rounded(m.value, v) or close_enough(m.value, v) for v in verified_values):
                 continue
-            if number_on_page(m.value, m.unit and f"INR {m.unit}", cited_text):
+            if any(_same_figure(m.value, m.unit, value, scale) for value, scale in backing):
                 continue
-            issues.append(f"narrative: number {m.raw} is not supported by any verified claim or cited page")
+            unit = m.unit and f"INR {m.unit}"
+            if clash := self._other_column_of_a_fact_row(m.value, unit):
+                issues.append(f"narrative: number {m.raw} is wrong: {_wrong_column_hint(m.value, clash)}")
+                continue
+            if cited_text and number_on_page(m.value, unit, cited_text):
+                continue
+            issues.append(f"narrative: number {m.raw} is not supported by any verified claim or cited source")
 
         statuses = [c.status for c in checks]
         if all(s in ("verified", "cited") for s in statuses) and not any(

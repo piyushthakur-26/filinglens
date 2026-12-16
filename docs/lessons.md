@@ -124,3 +124,44 @@ A running log of real problems hit while building FilingLens. The README summari
   the key in the logs. A spoofed `X-Forwarded-For` still can't dodge the limit.
 - **Lesson:** never guess proxy depth. Measure it on the real host, and test both properties: one key per
   visitor, and spoofing has no effect.
+
+## 2026-12-17 — Real annual reports broke the extractor in seven ways
+The fixture PDFs were tidy. Infosys, HDFC Bank and Maruti Suzuki FY25 (369, 590 and 236 pages) were not.
+- **Catastrophic backtracking.** A row regex with optional separators ran for minutes on lines like
+  `Net profit*# 26,713 … Digital skilling`. Fix: atomic value tokens and mandatory whitespace. Each report now
+  extracts in under 1 s, and a test feeds the worst line.
+- **The highlights trap.** Infosys's PAT came out as 3,158 (the US$ million figure on a highlights page), and a
+  board's-report "Net profit margin (%)" row was read as PAT. Fix: figures come from the *primary statements*,
+  found by title. Highlights pages may only add off-statement metrics (EBITDA, operating profit) or scopes the
+  statements don't cover, at medium confidence.
+- **Units in `'000`.** HDFC Bank reports in thousands, written `(₹ in ’000)`. Missing it made every bank figure
+  10,000× too large. Unit detection now knows `'000` in all its quote styles, and statements inherit the unit
+  per (statement, scope).
+- **Side-by-side statements.** Maruti prints two statements on one page, so text lines interleaved both. Pages
+  with two statement titles in one header line are split at the emptiest vertical gutter.
+- **Unscoped titles.** A bare "Balance Sheet" is standalone when the report also has consolidated statements,
+  and consolidated otherwise.
+- **Labels that only make sense in context.** A bare "Total" or "Basic" means total assets, total income or EPS
+  depending on the statement it sits in. Cash-flow lines such as "Deposits" and "Operating profit before working
+  capital changes" are not balance-sheet or P&L metrics.
+- **Glyphs.** The ₹ sign is extracted as a backtick (Infosys) or as `H`/`K` (HDFC Bank's font). The backtick is
+  restored; the letters are left alone because they are real letters elsewhere.
+- **Lesson:** every published figure checked (PAT, EPS, revenue for all three, both scopes) now matches, and
+  every stored raw value appears on its cited page. Check extracted rows against the published headline figures
+  before trusting an eval built on them.
+
+## 2026-12-17 — Two quieter traps on the way to real data
+- **Reader database mismatch.** The first local agent run on real data answered "no data" to everything: SQL went
+  through `READER_DATABASE_URL`, which `.env` still pointed at the fixture database. Production was fine (both
+  URLs point at Neon), but a test setup has to override both.
+- **Health checks cost database compute.** Neon's free compute is metered by active time, and Render's health check
+  plus a keep-awake ping every 10 minutes would keep it awake around the clock. `/livez` answers without touching
+  the database, so it is used for both; `/healthz` still checks the database for humans.
+- **A verifier that only matches numbers.** On a question SQL couldn't answer, a "₹140" EPS was "verified" because
+  `140` appeared somewhere on the cited page. The first real eval then produced a worse case: Maruti's FY25 PAT
+  stated as "₹134,882 million", which is the *FY24* column of the very row the cited fact came from. It passed
+  because the answer also cited a text chunk of that page. The LLM judge caught it; the deterministic verifier
+  didn't. **Fix (ADR 0009):** a number in a cited fact's printed row that isn't the fact is the other column and
+  fails, whatever else is cited. Narrative numbers on fact pages must equal a cited fact, calculation result or
+  input. **Lesson:** "the number is on the page" proves the page *contains* it, not that it *means* what the
+  sentence says. Comparative columns make that gap common in financial statements, not rare.
