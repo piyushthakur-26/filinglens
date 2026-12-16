@@ -34,7 +34,7 @@ async def test_list_companies_and_ask(server):
                                                                    "company": "globex", "fiscal_year": 2025}))  # fmt: skip
         advice = text_of(await client.call_tool("ask_filings", {"question": "Should I buy ACME?"}))
     assert "| ACME | ACME Ltd |" in listing and "FY25" in listing
-    assert "12,450" in answer and "Sources:" in answer and "p.3" in answer and "numbers verified" in answer
+    assert "12,450" in answer and "Sources:" in answer and "p.4" in answer and "numbers verified" in answer
     assert "8,940" in filtered
     assert "investment advice" in advice and "Sources:" not in advice
 

@@ -36,6 +36,12 @@ def test_extract_numbers_skips_years_and_reads_units():
 def test_units_and_conversion():
     assert detect_page_units("(Rs. in lakh, unless otherwise stated)") == ["lakh"]
     assert detect_page_units("(₹ crore)") == ["crore"]
+    # real-report spellings: HDFC Bank's standalone statements, with the ₹ glyph extracted as ` or C
+    assert detect_page_units("(` in ‘000)") == ["thousand"]
+    assert detect_page_units("(₹ in '000)") == ["thousand"]
+    assert detect_page_units("C C in crore") == ["crore"]
+    assert detect_page_units("(in ` million, unless otherwise stated)") == ["million"]
+    assert detect_page_units("Employees 2000 in 2025") == []
     assert detect_page_units("(In millions, except per share amounts)") == ["million"]
     assert convert(894000, "lakh", "crore") == pytest.approx(8940)
     assert convert(1519001, "million", "crore") == pytest.approx(151900.1)

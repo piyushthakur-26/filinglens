@@ -25,13 +25,15 @@ _UNIT_WORDS = {
     "lakh": "lakh", "lakhs": "lakh", "lac": "lakh", "lacs": "lakh",
     "million": "million", "millions": "million", "mn": "million",
     "billion": "billion", "billions": "billion", "bn": "billion",
-    "thousand": "thousand", "thousands": "thousand",
+    "thousand": "thousand", "thousands": "thousand", "000": "thousand",
 }  # fmt: skip
 
-# "(Rs. in crore)", "₹ in lakh", "(₹ crore)", "INR million", "(in millions)", "Rs crore"
+# "(Rs. in crore)", "₹ in lakh", "(₹ crore)", "INR million", "(in millions)", "Rs crore", and thousands written as
+# "(₹ in '000)" - banks' standalone statements; the ₹ glyph often extracts as ` or C, the quote as ‘ or ’.
 _PAGE_UNIT_RE = re.compile(
     r"(?:₹|rs\.?|inr|\$|usd|`)\s*(?:in\s+)?(crores?|lakhs?|lacs?|millions?|billions?|thousands?|cr\.?|mn|bn)\b"
-    r"|\bin\s+(crores?|lakhs?|lacs?|millions?|billions?|thousands?)\b",
+    r"|\bin\s+(crores?|lakhs?|lacs?|millions?|billions?|thousands?)\b"
+    r"|\bin\s+[‘’'`]?(000)\b",
     re.IGNORECASE,
 )
 
@@ -119,7 +121,7 @@ def detect_page_units(text: str) -> list[str]:
     """Reporting units declared on a page, e.g. `(Rs. in lakh)` -> ['lakh']. Order of appearance, deduped."""
     seen: list[str] = []
     for match in _PAGE_UNIT_RE.finditer(text):
-        word = (match.group(1) or match.group(2) or "").lower().rstrip(".")
+        word = next((g for g in match.groups() if g), "").lower().rstrip(".")
         unit = _UNIT_WORDS.get(word)
         if unit and unit not in seen:
             seen.append(unit)

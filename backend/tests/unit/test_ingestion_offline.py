@@ -76,7 +76,8 @@ def test_extract_acme_matches_ground_truth(acme25):
                        "total_debt", "cash"):  # fmt: skip
             assert rows[(year, "consolidated", metric)].value == pytest.approx(truth[metric]), metric
     assert rows[(2025, "standalone", "revenue")].value == STANDALONE["ACME"][2025]["revenue"]
-    assert rows[(2025, "consolidated", "revenue")].source_page == 3
+    # cited from the consolidated P&L (p4), the primary statement, not the highlights page (p3)
+    assert rows[(2025, "consolidated", "revenue")].source_page == 4
     assert rows[(2025, "consolidated", "pat")].confidence == "high"
     assert rows[(2025, "consolidated", "total_debt")].method.startswith("rules+sum")
 
@@ -132,3 +133,41 @@ def test_default_title_is_human_readable() -> None:
         default_title({"ticker": "X", "fiscal_year": 2024, "doc_type": "investor_deck"})
         == "X Investor Deck FY24"
     )
+
+
+class _FakePage:
+    """Just enough of a pdfplumber page for `_title_above`."""
+
+    bbox = (0.0, 0.0, 594.0, 842.0)
+
+    def crop(self, bbox):
+        self.cropped = bbox
+        return self
+
+    def extract_text(self):
+        return "(₹ in crore)"
+
+
+def test_table_title_band_is_clamped_to_the_page():
+    from backend.ingestion.parse import _title_above
+
+    page = _FakePage()
+    # a table flush with the top edge (seen in a real annual report: top = -0.00003): no band, no crash
+    assert _title_above(page, (0, -2.8e-05, 594, 300)) == ""
+    # a normal table gets the 70 pt band above it, never above the page top
+    assert _title_above(page, (0, 40, 594, 300)) == "(₹ in crore)"
+    assert page.cropped == (0.0, 0.0, 594.0, 40)
+
+
+def test_statement_rows_have_no_catastrophic_backtracking():
+    import time
+
+    # infographic lines from a real annual report: numbers followed by prose (no match, but must fail fast)
+    nasty = "Net profit*# 26,713 26,233 24,095 22,110 19,351 " * 3 + "Digital skilling and more words"
+    start = time.perf_counter()
+    lines = statement_lines("FY 2024-25 FY 2023-24\n" + "\n".join([nasty] * 50))
+    assert lines == []
+    assert time.perf_counter() - start < 0.5
+    # the ordinary shape still parses
+    rows = statement_lines("FY 2024-25 FY 2023-24\nRevenue from operations 24 1,62,990 1,53,670")
+    assert [(r.label, r.values) for r in rows] == [("Revenue from operations", ["1,62,990", "1,53,670"])]

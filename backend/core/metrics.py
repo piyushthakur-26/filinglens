@@ -60,7 +60,7 @@ BASE_METRICS: dict[str, BaseMetric] = {
             ("operating profit", "ebit", "operating income", "profit from operations"),
             (r"^operating profit", r"^ebit\b", r"^profit from operations", r"^operating income"),
             "operating profit EBIT key financial highlights",
-            (r"margin", r"ebitda"),
+            (r"margin", r"ebitda", r"working capital"),
         ),
         BaseMetric(
             "pbt", "Profit before tax", "amount", ("profit before tax", "pbt", "pre-tax profit"),
@@ -79,7 +79,7 @@ BASE_METRICS: dict[str, BaseMetric] = {
         ),
         BaseMetric(
             "eps", "Basic EPS", "per_share", ("eps", "earnings per share"),
-            (r"^basic (earnings per share|eps)", r"^earnings per share.*basic"),
+            (r"^basic (earnings per share|eps)", r"^earnings per share.*basic", r"^basic \("),
             "basic earnings per share",
             (r"diluted",),
         ),
@@ -116,7 +116,7 @@ BASE_METRICS: dict[str, BaseMetric] = {
             "cash", "Cash and cash equivalents", "amount", ("cash", "cash and cash equivalents", "cash balance"),
             (r"^cash and cash equivalents",),
             "cash and cash equivalents balance sheet",
-            (r"other bank", r"beginning", r"end of"),
+            (r"other bank", r"beginning", r"end of", r"acquired", r"opening", r"closing"),
         ),
         BaseMetric(
             "finance_costs", "Finance costs", "amount", ("finance costs", "interest cost", "interest expense"),
@@ -130,6 +130,10 @@ BASE_METRICS: dict[str, BaseMetric] = {
         BaseMetric(
             "interest_earned", "Interest earned", "amount", ("interest earned", "interest income"),
             (r"^interest earned", r"^total interest earned"), "interest earned",
+        ),
+        BaseMetric(
+            "interest_expended", "Interest expended", "amount", ("interest expended", "interest expense of a bank"),
+            (r"^interest expended",), "interest expended",
         ),
         BaseMetric(
             "net_interest_income", "Net interest income", "amount", ("net interest income", "nii"),
@@ -211,6 +215,12 @@ def match_label(label: str) -> str | None:
     """Map a statement row label to a base metric key (or None)."""
     clean = re.sub(r"\s+", " ", re.sub(r"[^\w\s()'&/-]", " ", label.lower())).strip()
     clean = re.sub(r"^\(?[a-z0-9]{1,4}[).]\s+", "", clean)  # strip "(a) ", "iv. "
+    clean = re.sub(
+        r"^(?:i{1,3}|iv|vi{0,3}|ix|xi{0,3}|xiv)\s+(?=[a-z])", "", clean
+    )  # strip "I ", "IV " (Ind AS rows)
+    clean = re.sub(
+        r"^(?:consolidated|standalone)\s+", "", clean
+    )  # "Consolidated Net Profit for the year ..."
     for key, metric in BASE_METRICS.items():
         if any(re.search(p, clean) for p in metric.label_patterns) and not any(
             re.search(p, clean) for p in metric.exclude_patterns
