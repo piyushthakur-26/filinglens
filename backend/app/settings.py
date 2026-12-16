@@ -1,6 +1,6 @@
 """Application settings, loaded from environment variables (and `.env` in local development).
 
-Everything that differs between laptop, CI and Cloud Run lives here, so models, limits and
+Everything that differs between laptop, CI and the host (Render) lives here, so models, limits and
 providers are configuration changes rather than code changes.
 """
 
@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     reranker: Literal["fastembed", "overlap", "none"] = "overlap"
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     model_cache_dir: str | None = None
+    # ONNX Runtime intra-op threads for the embedder/reranker (None = all cores). 1 keeps RAM low on small hosts.
+    onnx_threads: int | None = None
     retrieval_candidates: int = 30
     # Corpora the agent searches by default (FinanceBench evals pass their own).
     search_corpora: str = "india,fixture"
@@ -61,7 +63,7 @@ class Settings(BaseSettings):
     daily_request_cap: int = 500
     max_question_chars: int = 1000
     max_request_bytes: int = 16_384
-    # Proxies in front of the API that append to X-Forwarded-For (Cloud Run: 1). 0 = use the socket peer.
+    # Proxies in front of the API that append to X-Forwarded-For (Render, Cloud Run: 1). 0 = use the socket peer.
     trusted_proxy_hops: int = 0
     log_level: str = "INFO"
     # Where PDFs live when they aren't on this server (e.g. a public GCS bucket); /documents/{id}/pdf redirects there.

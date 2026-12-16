@@ -21,7 +21,7 @@ const STACK = [
   ["Evals", "Golden sets, code-scored metrics, LLM judge, ablation, CI gate"],
   ["Observability", "Langfuse traces, JSON logs with request IDs"],
   ["Web", "Next.js, TypeScript, Tailwind, Radix/shadcn, Recharts, react-pdf"],
-  ["Hosting", "Vercel · Google Cloud Run · Neon"],
+  ["Hosting", "Vercel · Render (Docker) · Neon — all free tiers"],
 ];
 
 const LIMITS = [

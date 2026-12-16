@@ -14,7 +14,7 @@ export class ApiError extends Error {
 
 async function getJson<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), init?.timeoutMs ?? 30000);
+  const timer = setTimeout(() => controller.abort(), init?.timeoutMs ?? 45000);
   try {
     const res = await fetch(`${API_URL}${path}`, { ...init, signal: init?.signal ?? controller.signal });
     if (!res.ok) throw new ApiError(`${res.status} ${res.statusText}`, res.status);
@@ -28,7 +28,7 @@ async function getJson<T>(path: string, init?: RequestInit & { timeoutMs?: numbe
 }
 
 export const api = {
-  health: () => getJson<{ status: string }>("/health", { timeoutMs: 20000 }),
+  health: () => getJson<{ status: string }>("/health", { timeoutMs: 90000 }), // also wakes a sleeping API
   companies: () => getJson<Company[]>("/companies"),
   examples: () => getJson<ExampleQuestion[]>("/examples"),
   page: (documentId: number, pageNo: number) =>

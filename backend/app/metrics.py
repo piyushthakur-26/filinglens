@@ -1,7 +1,7 @@
 """In-process live metrics for `GET /metrics` (and the "live" block of `GET /evals/latest`).
 
 Counters since process start plus a rolling window of recent answers. Per-instance and in memory: good enough
-for one small Cloud Run instance; Langfuse holds the durable, per-trace view.
+for one small API instance; Langfuse holds the durable, per-trace view.
 """
 
 from __future__ import annotations

@@ -100,3 +100,17 @@ A running log of real problems hit while building FilingLens. The README summari
 - Recording the demo showed that after an answer arrived the page scrolled to its *end*, so on tall answers the
   "All numbers verified" badge was above the fold. Completed turns now scroll to the answer's start. The e2e run
   also gets its own `PIPELINE_VERSION`, so cached answers from earlier builds can't leak into tests.
+
+## 2026-12-16 — "Free" hosting moved under us, and ONNX threads ate the RAM budget
+- **Symptom 1:** the Hugging Face Space deploy failed with `402 Payment Required`. Docker and Gradio Spaces on
+  free CPU now need PRO; only static Spaces are free. Earlier, Google Cloud billing had failed on the owner's card.
+- **Fix 1:** Render's free web service: no card, Docker, Singapore, a REST API (`infra/render/deploy.py`,
+  ADR 0008). The deploy kits stay host-agnostic: the image and the migration step didn't change.
+- **Symptom 2:** the serve process peaked at ~560 MB RSS, over Render's 512 MB, with just the bge-small embedder
+  and the MiniLM cross-encoder loaded.
+- **Cause 2:** ONNX Runtime creates an intra-op thread pool, and per-thread buffers, for *every visible core*.
+  On a many-core host that is most of the footprint.
+- **Fix 2:** `ONNX_THREADS=1` (passed to fastembed) plus `MALLOC_ARENA_MAX=2` gives a ~335 MB peak, with the same
+  answers.
+- **Lesson:** check a free tier's terms right before deploying, not when planning, and measure peak RSS under
+  real queries before picking an instance size.

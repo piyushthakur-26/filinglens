@@ -1,0 +1,40 @@
+# Render Blueprint (optional: for forks). Render → New → Blueprint → pick your fork; it asks for the values marked
+# `sync: false`, which stay in Render's secret store. The maintainers' deploy uses infra/render/deploy.py instead
+# (driven by .github/workflows/deploy-render.yml), which sets the same environment through the Render API.
+services:
+  - type: web
+    name: filinglens-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL # Postgres + pgvector (e.g. Neon; use the direct, non-pooled host)
+        sync: false
+      - key: READER_DATABASE_URL # the read-only role used by the SQL tool
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY # optional fallback
+        sync: false
+      - key: CORS_ORIGINS # your frontend URL
+        sync: false
+      - key: PDF_BASE_URL # where the report PDFs are served from (optional)
+        sync: false
+      - key: LLM_PROVIDER
+        value: auto
+      - key: SEARCH_CORPORA
+        value: india,fixture
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash
+      - key: LLM_TIMEOUT_S
+        value: "30"
+      - key: ONNX_THREADS
+        value: "1"
+      - key: RUN_MIGRATIONS
+        value: "true"

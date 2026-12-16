@@ -27,7 +27,7 @@ export function ResearchApp() {
   const router = useRouter();
   const started = useRef(false);
 
-  // Warm the backend as soon as the page opens (Cloud Run may be scaled to zero).
+  // Warm the backend as soon as the page opens (the free-tier API sleeps when idle).
   useEffect(() => {
     api.health().catch(() => undefined);
   }, []);

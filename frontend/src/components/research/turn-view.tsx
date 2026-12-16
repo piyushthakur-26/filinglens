@@ -90,7 +90,7 @@ export function TurnView({
           {turn.slow && !turn.steps.length ? (
             <div className="text-muted-foreground mb-4 flex items-center gap-2 text-sm">
               <ServerCog className="text-primary size-4 animate-pulse" />
-              Waking up the server… ~10s (it sleeps when nobody is asking)
+              Waking up the server… up to a minute (the free tier sleeps when nobody is asking)
             </div>
           ) : null}
           <StepTimeline steps={turn.steps} running />

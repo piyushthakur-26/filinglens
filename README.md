@@ -78,7 +78,7 @@ flowchart LR
   Fin --> DB
 
   User(["User"]) --> Web["Next.js<br/>(Vercel)"]
-  Web -- "SSE" --> API["FastAPI<br/>(Cloud Run)"]
+  Web -- "SSE" --> API["FastAPI<br/>(Render, Docker)"]
   API --> Agent["LangGraph agent"]
   Agent --> SQL["query_financials<br/>read-only role"]
   Agent --> Search["search_documents<br/>vector + FTS → RRF → rerank"]
@@ -215,7 +215,7 @@ PDFs to `data/raw/` (see [`docs/TODO-HUMAN.md`](docs/TODO-HUMAN.md)), then run `
 | API | FastAPI, SSE, slowapi | Streams agent steps; rate limits and daily budget ([ADR 0005](docs/adr/0005-sse-api-and-cost-guardrails.md)) |
 | Evals | Custom harness + LLM judge, CI gate | Code-scored where possible ([ADR 0006](docs/adr/0006-evals-as-ci-gate.md)) |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind 4, Radix, Recharts, react-pdf | |
-| Ops | Docker, GitHub Actions, Langfuse, Cloud Run + Neon + Vercel | Models baked into the image ([ADR 0007](docs/adr/0007-container-images.md)) |
+| Ops | Docker, GitHub Actions, Langfuse, Render + Neon + Vercel (all free tiers) | Models baked into the image, 335 MB peak RSS ([ADR 0007](docs/adr/0007-container-images.md), [0008](docs/adr/0008-free-api-hosting.md)) |
 
 ## Project structure
 

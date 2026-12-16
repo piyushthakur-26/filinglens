@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit
 
-REQUIRED = ["HF_TOKEN", "DATABASE_URL", "READER_DB_PASSWORD", "GEMINI_API_KEY"]
+REQUIRED = ["RENDER_API_KEY", "DATABASE_URL", "READER_DB_PASSWORD", "GEMINI_API_KEY"]
 
 
 def read_env(path: Path) -> dict[str, str]:

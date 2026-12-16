@@ -17,7 +17,7 @@ export interface Filters {
   fiscalYears: number[];
 }
 
-const SLOW_AFTER_MS = 2500; // no first event by then: probably a cold start (Cloud Run scales to zero)
+const SLOW_AFTER_MS = 2500; // no first event by then: probably a cold start (the API sleeps when idle)
 
 /** Conversation state + streaming. One question at a time; follow-ups reuse the server-side thread. */
 export function useResearch() {

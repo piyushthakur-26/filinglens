@@ -46,7 +46,7 @@ export function ArchitectureDiagram() {
         </p>
         <Box title="Next.js web app" sub="Vercel · SSE step timeline · citation viewer" />
         <Down />
-        <Box title="FastAPI" sub="Cloud Run · rate limits · daily budget · answer cache · request IDs" />
+        <Box title="FastAPI" sub="Render · rate limits · daily budget · answer cache · request IDs" />
         <Down />
         <Box
           title="LangGraph agent"

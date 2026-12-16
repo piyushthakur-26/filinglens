@@ -1,11 +1,9 @@
-name: Deploy (Hugging Face Space)
+name: Deploy (Hugging Face Space, alternative)
 
-# The production API: a free Hugging Face Docker Space. Tag a release (git tag v1.0.0 && git push --tags) or run
-# manually (gh workflow run deploy-hf.yml). CI gates the deploy; the Neon migration runs here, before the Space
+# Alternative host: a Hugging Face Docker Space (needs a PRO account since 2026; the production deploy is
+# deploy-render.yml). Run manually (gh workflow run deploy-hf.yml). CI gates the deploy; the Neon migration runs here, before the Space
 # rebuilds. Secrets live in GitHub Actions secrets and are copied into the Space's secret store; never printed.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 concurrency:

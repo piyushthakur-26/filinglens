@@ -15,7 +15,7 @@ test("pages load and the API is reachable", async ({ page }) => {
 });
 
 test("an example question gets a cited answer, and a citation opens its source", async ({ page }) => {
-  test.setTimeout(150_000); // Cloud Run cold start + a real LLM
+  test.setTimeout(150_000); // free-tier cold start (~1 min) + a real LLM
   await page.goto("/research");
   const example = page.getByRole("button", { name: /revenue|profit|margin/i }).first();
   await expect(example).toBeVisible({ timeout: 60_000 });

@@ -119,10 +119,10 @@ class HashEmbedder:
 
 
 class FastEmbedEmbedder:
-    def __init__(self, model_name: str, cache_dir: str | None = None) -> None:
+    def __init__(self, model_name: str, cache_dir: str | None = None, threads: int | None = None) -> None:
         from fastembed import TextEmbedding
 
-        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
+        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir, threads=threads)
         self.model_id = f"fastembed:{model_name}"
         self.dim = int(self._model.embedding_size)
 
@@ -153,10 +153,10 @@ class OverlapReranker:
 class FastEmbedReranker:
     name = "cross-encoder"
 
-    def __init__(self, model_name: str, cache_dir: str | None = None) -> None:
+    def __init__(self, model_name: str, cache_dir: str | None = None, threads: int | None = None) -> None:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-        self._model = TextCrossEncoder(model_name=model_name, cache_dir=cache_dir)
+        self._model = TextCrossEncoder(model_name=model_name, cache_dir=cache_dir, threads=threads)
         self.name = f"cross-encoder:{model_name}"
 
     def score(self, query: str, texts: list[str]) -> list[float]:
@@ -164,19 +164,19 @@ class FastEmbedReranker:
 
 
 @lru_cache(maxsize=4)
-def _fastembed_embedder(model: str, cache_dir: str | None) -> FastEmbedEmbedder:
-    return FastEmbedEmbedder(model, cache_dir)
+def _fastembed_embedder(model: str, cache_dir: str | None, threads: int | None) -> FastEmbedEmbedder:
+    return FastEmbedEmbedder(model, cache_dir, threads)
 
 
 @lru_cache(maxsize=4)
-def _fastembed_reranker(model: str, cache_dir: str | None) -> FastEmbedReranker:
-    return FastEmbedReranker(model, cache_dir)
+def _fastembed_reranker(model: str, cache_dir: str | None, threads: int | None) -> FastEmbedReranker:
+    return FastEmbedReranker(model, cache_dir, threads)
 
 
 def get_embedder(settings: Settings) -> Embedder:
     if settings.embedder == "hash":
         return HashEmbedder(settings.embedding_dim)
-    return _fastembed_embedder(settings.embedding_model, settings.model_cache_dir)
+    return _fastembed_embedder(settings.embedding_model, settings.model_cache_dir, settings.onnx_threads)
 
 
 def get_reranker(settings: Settings, override: str | None = None) -> Reranker | None:
@@ -185,4 +185,4 @@ def get_reranker(settings: Settings, override: str | None = None) -> Reranker | 
         return None
     if kind == "overlap":
         return OverlapReranker()
-    return _fastembed_reranker(settings.reranker_model, settings.model_cache_dir)
+    return _fastembed_reranker(settings.reranker_model, settings.model_cache_dir, settings.onnx_threads)

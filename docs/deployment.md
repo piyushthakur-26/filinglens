@@ -1,31 +1,38 @@
 # Deployment
 
-**Production setup (no card needed):** Vercel (web) → **Hugging Face Docker Space** (API, free CPU: 2 vCPU,
-16 GB RAM) → Neon (Postgres + pgvector, free). PDFs for the viewer live in a public Hugging Face dataset.
-Cost: **₹0**. The Space sleeps after 48 h without visits; the next visit wakes it in a few minutes.
+**Production setup (no card needed):** Vercel (web) → **Render free web service** (API, Docker, Singapore;
+0.1 CPU / 512 MB) → Neon (Postgres + pgvector, free, Singapore). The viewer's PDFs live in a public Hugging Face
+dataset. Cost: **₹0**. Render spins the API down after 15 minutes idle. The next visit wakes it in about a
+minute: the UI pings `/health` on page load and shows a "waking up" note.
 
 ```
-Browser ──► Vercel (Next.js) ──SSE──► HF Space: filinglens-api (Docker) ──► Neon Postgres
-                                         │  secrets: Space secrets (copied from GitHub Actions secrets)
+Browser ──► Vercel (Next.js) ──SSE──► Render: filinglens-api (Docker) ──► Neon Postgres
+                                         │  env: set through the Render API (copied from GitHub Actions secrets)
                                          └─ Gemini → Groq (free tiers) · PDFs: HF dataset · traces: Langfuse (optional)
 ```
 
 **Never paste a secret into a chat or a tracked file.** Secrets go in `.env.production` (git-ignored, `chmod 600`).
-`scripts/push_secrets.py` copies them into GitHub Actions secrets without printing them, and the deploy workflow
-copies them into the Space.
+`scripts/push_secrets.py` copies them into GitHub Actions secrets without printing them. The deploy workflow
+then copies them into the Render service's environment.
 
-## Option A: Hugging Face Space (used for the live demo)
+**Fitting in 512 MB.** The serve image runs one uvicorn worker with `ONNX_THREADS=1` and `MALLOC_ARENA_MAX=2`.
+The bge-small embedder and the MiniLM cross-encoder then peak at about **335 MB RSS** under load. With the
+default thread count it is about 560 MB. Both figures were measured with the serve venv against Neon, 4 questions;
+see `docs/lessons.md`.
 
-1. **Accounts:** sign up at [huggingface.co](https://huggingface.co), [neon.tech](https://neon.tech) and
-   [vercel.com](https://vercel.com) (GitHub sign-in works for all three). No card needed.
-2. **Neon:** *New project* → Postgres 17 → region **AWS Asia Pacific (Singapore)**. The migration creates the
-   `vector` extension itself.
-3. **Fill in `.env.production`** (the template lists where each value comes from), then:
+## Option A: Render (used for the live demo)
+
+1. **Accounts:** sign up at [render.com](https://render.com), [neon.tech](https://neon.tech),
+   [vercel.com](https://vercel.com) and [huggingface.co](https://huggingface.co), using GitHub sign-in. No card needed.
+2. **Neon:** *New project* → region **AWS Asia Pacific (Singapore)**. The migration creates the `vector` extension.
+3. **Render API key:** *Account settings → API Keys → Create API Key*. Paste it into `.env.production`
+   (`RENDER_API_KEY=`).
+4. **Fill in `.env.production`** (the template lists where each value comes from), then:
    ```bash
    python3 scripts/push_secrets.py --check   # names only: what's filled in
    python3 scripts/push_secrets.py           # → GitHub Actions secrets (READER_DATABASE_URL is derived)
    ```
-4. **Data:** migrate, ingest locally against Neon (your laptop does the parsing), upload the PDFs:
+5. **Data:** migrate, ingest locally against Neon (your laptop does the parsing), then upload the PDFs:
    ```bash
    set -a; . ./.env.production; set +a
    env -u VIRTUAL_ENV uv run alembic -c backend/db/alembic.ini upgrade head
@@ -33,21 +40,37 @@ copies them into the Space.
    EMBEDDER=fastembed RERANKER=fastembed make ingest-fixtures   # optional: the ACME/Globex demo companies
    env -u VIRTUAL_ENV uv run --with huggingface_hub python infra/hf/upload_pdfs.py
    ```
-5. **Deploy the API:** `gh workflow run deploy-hf.yml`, then `gh run watch`. The workflow runs:
+6. **Deploy the API:** `gh workflow run deploy-render.yml`, then `gh run watch`. The workflow runs:
    1. CI;
    2. the Neon migration;
-   3. `infra/hf/deploy.py`, which creates the Space, sets its secrets and variables, uploads the build
-      context, waits for the build, smoke-tests `/health` and warms the answer cache.
+   3. `infra/render/deploy.py`, which:
+      - finds or creates the `filinglens-api` web service (free plan, Singapore, built from
+        `infra/Dockerfile.api`);
+      - replaces its environment;
+      - deploys the tested commit and waits until it is live;
+      - smoke-tests `/health` and warms the answer cache.
 
-   The API URL is `https://<hf-user>-filinglens-api.hf.space`.
-6. **Frontend:** in Vercel, *Add New → Project → import `filinglens`*, set **Root Directory = `frontend`**, and set
-   `NEXT_PUBLIC_API_URL` = the Space URL, `NEXT_PUBLIC_SITE_URL` = the Vercel URL,
-   `NEXT_PUBLIC_GITHUB_URL` = `https://github.com/piyushthakur-26/filinglens`. Deploy.
-7. **Lock CORS to the site**, then redeploy the API:
-   `gh variable set WEB_ORIGIN --body https://<app>.vercel.app && gh workflow run deploy-hf.yml`
-8. **Checks:** see section 6 below.
+   The API URL is `https://filinglens-api.onrender.com`, or with a suffix if that name is taken; the workflow
+   summary prints it.
+7. **Frontend:** in Vercel, *Add New → Project → import `filinglens`* and set **Root Directory = `frontend`**.
+   Set these variables, then deploy:
+   - `NEXT_PUBLIC_API_URL` = the Render URL;
+   - `NEXT_PUBLIC_SITE_URL` = the Vercel URL;
+   - `NEXT_PUBLIC_GITHUB_URL` = `https://github.com/piyushthakur-26/filinglens`.
+8. **Lock CORS to the site**, then redeploy the API:
+   `gh variable set WEB_ORIGIN --body https://<app>.vercel.app && gh workflow run deploy-render.yml`
+9. **Checks:** see section 6 below.
 
-Later releases: `git tag v1.x.y && git push --tags` deploys the API; Vercel deploys the frontend on every push to `main`.
+Later releases: `git tag v1.x.y && git push --tags` deploys the API, and Vercel deploys the frontend on every push to
+`main`. The service's environment is replaced on every deploy, so change settings in `infra/render/deploy.py` or
+GitHub secrets/variables, not in the Render dashboard.
+
+**Forks** can skip the API key: *Render → New → Blueprint* reads `render.yaml` and asks for the secrets.
+
+### Option C: Hugging Face Docker Space (needs PRO)
+`infra/hf/deploy.py` and `deploy-hf.yml` (manual) deploy the same image to a Docker Space (2 vCPU / 16 GB, sleeps
+after 48 h idle). Since 2026, Docker and Gradio Spaces on free CPU need a PRO subscription: the API answers
+`402 Payment Required`. The PDF dataset (`infra/hf/upload_pdfs.py`) is free and is used by every option.
 
 ## Option B: Google Cloud Run (needs a billing account)
 Same app, with scale-to-zero instances, Secret Manager and Workload Identity Federation. Use this if a GCP
@@ -154,7 +177,7 @@ redeploys the frontend on every push to `main`.
 **Later deploys (CD):** `git tag v1.0.0 && git push --tags` (or *Actions → Deploy → Run workflow*). This runs the
 full CI, then builds and pushes the image and runs `deploy.sh`, all through Workload Identity Federation.
 
-## 6. Post-deploy checks (both options)
+## 6. Post-deploy checks (all options)
 ```bash
 cd frontend && E2E_BASE_URL=https://<your-vercel-app>.vercel.app npm run test:live   # desktop + mobile
 ```
@@ -176,14 +199,17 @@ Record the results below.
 | | Lighthouse (mobile) on the live URL | |
 
 ## Operations
-- **Hugging Face Space:** logs at `https://huggingface.co/spaces/<hf-user>/filinglens-api?logs=container`. To roll
-  back, re-run *Deploy (Hugging Face Space)* from an older tag (`gh workflow run deploy-hf.yml --ref v1.0.0`). To
-  rotate a secret, edit `.env.production`, then run `python3 scripts/push_secrets.py` and redeploy.
-- **Logs:** `gcloud run services logs read filinglens-api --region "$GCP_REGION" --limit 100` (JSON, with request IDs).
-- **Rollback:** `gcloud run services update-traffic filinglens-api --region "$GCP_REGION" --to-revisions=<REVISION>=100`
-  (`gcloud run revisions list --service filinglens-api --region "$GCP_REGION"`).
-- **Rotate a secret:** `printf '%s' "$NEW" | gcloud secrets versions add gemini-api-key --data-file=-`, then redeploy.
-  Better: run `infra/gcp/setup.sh` and paste at the prompt.
-- **Cost guardrails:** `max-instances=2`; the API's daily request and cost caps; the per-IP rate limit; the answer
-  cache; the GCP budget alert; Artifact Registry cleanup. Free tiers used: Cloud Run, Cloud Build
-  (default machine), Secret Manager (6 active versions free, 7 used: a few cents a month at most), Neon free, Vercel Hobby, Gemini and Groq free tiers.
+- **Render:** see logs in the dashboard (*filinglens-api → Logs*; JSON, with request IDs). To roll back,
+  re-run the deploy from an older tag (`gh workflow run deploy-render.yml --ref v1.0.0`) or use *Rollback* in the
+  dashboard. To rotate a secret, edit `.env.production`, run `python3 scripts/push_secrets.py`, then redeploy.
+  Free-plan limits: 750 instance-hours a month (one always-on service fits), and the service spins down
+  after 15 minutes idle. Bandwidth overage suspends the service for the rest of the month; nothing is billed.
+- **Google Cloud Run (Option B):**
+  - **Logs:** `gcloud run services logs read filinglens-api --region "$GCP_REGION" --limit 100` (JSON, with request IDs).
+  - **Rollback:** `gcloud run services update-traffic filinglens-api --region "$GCP_REGION" --to-revisions=<REVISION>=100`
+    (`gcloud run revisions list --service filinglens-api --region "$GCP_REGION"`).
+  - **Rotate a secret:** `printf '%s' "$NEW" | gcloud secrets versions add gemini-api-key --data-file=-`, then redeploy.
+    Better: run `infra/gcp/setup.sh` and paste at the prompt.
+  - **Cost guardrails:** `max-instances=2`; the API's daily request and cost caps; the per-IP rate limit; the answer
+    cache; the GCP budget alert; Artifact Registry cleanup. Free tiers used: Cloud Run, Cloud Build
+    (default machine), Secret Manager (6 active versions free, 7 used: a few cents a month at most), Neon free, Vercel Hobby, Gemini and Groq free tiers.

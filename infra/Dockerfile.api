@@ -52,9 +52,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HF_HUB_OFFLINE=1 \
     EMBEDDER=fastembed \
     RERANKER=fastembed \
+    ONNX_THREADS=1 \
+    MALLOC_ARENA_MAX=2 \
     PORT=8080
 WORKDIR /app
-# uid 1000: what Hugging Face Spaces runs containers as (also fine on Cloud Run / Docker).
+# uid 1000: a common default for PaaS hosts (Hugging Face, Render, Cloud Run all accept it).
 RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --no-create-home app
 COPY --from=deps --chown=app:app /app/.venv /app/.venv
 COPY --from=models --chown=app:app /app/models /app/models
