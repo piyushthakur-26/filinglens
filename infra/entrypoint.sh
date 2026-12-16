@@ -1,0 +1,11 @@
+#!/bin/sh
+# Serve entrypoint. Migrations run only when RUN_MIGRATIONS=true (a one-off job or local compose),
+# never implicitly on every Cloud Run instance start.
+set -eu
+if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+  python -m alembic -c backend/db/alembic.ini upgrade head
+fi
+# Cloud Run terminates TLS in front of us: trust its X-Forwarded-* headers. One worker per small instance;
+# scale with instances, not processes (the models are loaded per process).
+exec uvicorn backend.app.main:app --host 0.0.0.0 --port "${PORT:-8080}" \
+  --proxy-headers --forwarded-allow-ips='*' --timeout-graceful-shutdown 20 --no-server-header

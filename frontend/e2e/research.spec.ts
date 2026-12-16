@@ -32,6 +32,12 @@ test("investment advice is refused", async ({ page }) => {
   await expect(page.getByRole("article", { name: "Answer" })).toHaveCount(0);
 });
 
+test("unanswerable question says so instead of guessing", async ({ page }) => {
+  await page.goto("/research?q=" + encodeURIComponent("How many employees did Globex have in FY25?"));
+  await expect(page.getByRole("status").filter({ hasText: "I don't have that in my documents" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Answer" })).toHaveCount(0);
+});
+
 test("evals and about pages render", async ({ page }) => {
   await page.goto("/evals");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

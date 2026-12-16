@@ -65,7 +65,13 @@ export function TurnView({
 }) {
   const running = turn.status === "streaming";
   const response = turn.response;
-  const refusal = response?.refusal;
+  // "I don't know" without a formal refusal (searched, found nothing usable): shown like a no-data refusal,
+  // matching how the evals score it (evals/metrics.py is_refusal).
+  const refusal =
+    response?.refusal ??
+    (response?.insufficient && !response.claims.length
+      ? { kind: "no_data" as const, message: response.answer }
+      : null);
 
   return (
     <section className="space-y-4" aria-label={`Question: ${turn.question}`}>

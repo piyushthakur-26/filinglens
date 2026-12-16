@@ -117,7 +117,7 @@ mcp: ## Run the MCP server over stdio
 	$(PY) -m backend.mcp_server
 
 docker-build: ## Build the serve and web images
-	docker build -f infra/Dockerfile.api -t filinglens-api .
+	docker build -f infra/Dockerfile.api --target serve -t filinglens-api .
 	docker build -f frontend/Dockerfile -t filinglens-web frontend
 
 clean: ## Remove caches

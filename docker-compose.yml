@@ -1,5 +1,12 @@
 # Full local stack: Postgres+pgvector, FastAPI backend, Next.js frontend.
-# `make dev` runs this when Docker is available.
+#   docker compose up --build                       # db + api (migrates on start) + web on :3000
+#   docker compose run --rm ingest                  # ingest PDFs listed in data/manifest.yaml from data/raw/
+#   docker compose run --rm ingest --manifest data/fixtures/manifest.yaml --pdf-dir data/fixtures   # fixtures
+# Runs with no API keys (LLM_PROVIDER=fake) unless .env sets them.
+x-api-env: &api-env
+  DATABASE_URL: postgresql://postgres:postgres@db:5432/filinglens
+  READER_DATABASE_URL: postgresql://filinglens_reader:reader_password@db:5432/filinglens
+
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -18,24 +25,45 @@ services:
     build:
       context: .
       dockerfile: infra/Dockerfile.api
-    env_file: [.env]
+      target: serve
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/filinglens
-      READER_DATABASE_URL: postgresql://filinglens_reader:reader_password@db:5432/filinglens
+      <<: *api-env
+      RUN_MIGRATIONS: "true"
       CORS_ORIGINS: http://localhost:3000
       PORT: "8000"
     ports: ["8000:8000"]
     depends_on:
       db: { condition: service_healthy }
     volumes:
+      # PDFs for the in-app viewer (optional; the page-text view works without them).
       - ./data/raw:/app/data/raw:ro
       - ./data/fixtures:/app/data/fixtures:ro
+
+  ingest:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+      target: ingest
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *api-env
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ./data:/app/data
 
   web:
     build:
       context: frontend
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
     ports: ["3000:3000"]
     depends_on: [api]
 

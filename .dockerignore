@@ -1,0 +1,25 @@
+# API build context = repo root. Keep it small and secret-free.
+.git
+.github
+.env
+.env.*
+!.env.example
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+.pgdata
+references
+frontend
+docs
+data/raw
+data/financebench
+data/fixtures/*.pdf
+evals/datasets/candidates.jsonl
+.cache
+evals/.cache
+**/.DS_Store
