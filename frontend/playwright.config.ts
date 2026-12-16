@@ -15,7 +15,7 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /screenshots/ },
-    { name: "screenshots", use: { ...devices["Desktop Chrome"] }, testMatch: /screenshots/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /(screenshots|demo)\.spec/ },
+    { name: "screenshots", use: { ...devices["Desktop Chrome"] }, testMatch: /(screenshots|demo)\.spec/ },
   ],
 });

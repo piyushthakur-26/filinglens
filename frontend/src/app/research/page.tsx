@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import { SiteHeader } from "@/components/site-header";
 
@@ -14,9 +13,7 @@ export default function ResearchPage() {
   return (
     <div className="flex h-dvh flex-col">
       <SiteHeader />
-      <Suspense>
-        <ResearchApp />
-      </Suspense>
+      <ResearchApp />
     </div>
   );
 }

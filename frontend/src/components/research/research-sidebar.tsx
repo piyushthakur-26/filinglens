@@ -204,7 +204,7 @@ export function ResearchSidebar({
               type="button"
               onClick={() => setShowKey((s) => !s)}
               aria-label={showKey ? "Hide key" : "Show key"}
-              className="text-muted-foreground hover:text-foreground absolute top-2 right-2 rounded p-0.5"
+              className="text-muted-foreground hover:text-foreground absolute top-1.5 right-1.5 grid size-6 place-items-center rounded"
             >
               {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>

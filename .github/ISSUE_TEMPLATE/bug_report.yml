@@ -1,0 +1,34 @@
+name: Bug report
+description: Something is broken or an answer is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: For a wrong answer, include the exact question, the answer, and the cited page(s).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: For a wrong number, what does the report actually say (company, year, page)?
+    validations:
+      required: true
+  - type: input
+    id: trace
+    attributes:
+      label: Request or trace ID (if shown)
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [Live demo, Local (make dev), Docker, MCP server, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      render: shell

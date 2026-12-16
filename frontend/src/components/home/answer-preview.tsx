@@ -15,7 +15,7 @@ export function AnswerPreview() {
   ];
   return (
     <div
-      className="bg-card/80 relative rounded-2xl border p-5 text-left shadow-2xl shadow-black/10 backdrop-blur sm:p-6"
+      className="bg-card relative rounded-2xl border p-5 text-left shadow-2xl shadow-black/10 sm:p-6"
       aria-label="Example answer (illustrative, fictional company)"
     >
       <div className="mb-3 flex items-center justify-between gap-2">

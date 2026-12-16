@@ -19,7 +19,9 @@ wait_for() {  # url, name
 
 cd "$ROOT"
 # The e2e suite asks many questions from one IP in a few seconds: lift the per-IP limit for this run only.
+# A per-run PIPELINE_VERSION keys the answer cache, so runs are hermetic (no answers cached by an older build).
 LLM_PROVIDER=fake RATE_LIMIT="1000/minute" CORS_ORIGINS="http://localhost:${WEB_PORT}" \
+  PIPELINE_VERSION="e2e-$(date +%s)" \
   "${UV[@]}" run uvicorn backend.app.main:app --port "$API_PORT" --log-level warning &
 pids+=($!)
 wait_for "http://localhost:${API_PORT}/health" "API"

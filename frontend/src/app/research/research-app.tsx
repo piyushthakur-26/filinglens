@@ -1,7 +1,7 @@
 "use client";
 
 import { PanelLeft, Sparkles } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { AskBox } from "@/components/ask-box";
@@ -24,7 +24,6 @@ export function ResearchApp() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const keyInputRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const params = useSearchParams();
   const router = useRouter();
   const started = useRef(false);
 
@@ -33,22 +32,29 @@ export function ResearchApp() {
     api.health().catch(() => undefined);
   }, []);
 
-  // /research?q=... from the landing page: ask once, then clean the URL.
+  // /research?q=... from the landing page: ask once, then clean the URL. Read from `window.location` (not
+  // useSearchParams) so the page is server-rendered instead of waiting for hydration behind a Suspense boundary.
   useEffect(() => {
-    const q = params.get("q");
+    const q = new URLSearchParams(window.location.search).get("q");
     if (!q || !research.loaded || started.current) return;
     started.current = true;
     research.newConversation();
     setTimeout(() => research.ask(q), 0);
     router.replace("/research");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params, research.loaded]);
+  }, [research.loaded]);
 
   const turns = research.active?.turns ?? [];
   const lastTurn = turns[turns.length - 1];
+  // Follow the steps while a turn runs; when it finishes, show the start of the answer (badge + first lines),
+  // not its end — long answers would otherwise hide the verification badge above the fold.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [turns.length, lastTurn?.steps.length, lastTurn?.status]);
+    if (lastTurn?.status === "done") {
+      document.getElementById(`turn-${lastTurn.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [turns.length, lastTurn?.id, lastTurn?.steps.length, lastTurn?.status]);
 
   const openKeySettings = () => {
     setSidebarOpen(true);

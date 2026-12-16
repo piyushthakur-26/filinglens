@@ -30,7 +30,7 @@ export function EvalHighlights() {
     return (
       <p className="text-muted-foreground text-sm">
         Eval results load from the API.{" "}
-        <Link href="/evals" className="text-primary underline-offset-4 hover:underline">
+        <Link href="/evals" className="text-primary underline underline-offset-4">
           See the evals page
         </Link>
         .
@@ -66,7 +66,7 @@ export function EvalHighlights() {
             ? "fixture reports with an offline model (pipeline check)"
             : picked[1].meta.llm}
           .{" "}
-          <Link href="/evals" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/evals" className="text-primary underline underline-offset-4">
             Full results & ablation →
           </Link>
         </p>

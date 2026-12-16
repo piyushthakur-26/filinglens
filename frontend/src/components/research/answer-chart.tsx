@@ -18,6 +18,8 @@ import type { ChartSpec } from "@/lib/types";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
+const UNIT_LABELS: Record<string, string> = { "%": "per cent", x: "times" };
+
 function unitOf(spec: ChartSpec): string {
   return spec.unit;
 }
@@ -51,7 +53,7 @@ export function AnswerChart({ spec }: { spec: ChartSpec }) {
     <figure className="bg-background/40 rounded-xl border p-4">
       <figcaption className="mb-3 flex items-baseline justify-between gap-2 text-sm">
         <span className="font-medium">{spec.title}</span>
-        <span className="text-muted-foreground text-xs">{unit === "%" ? "per cent" : unit}</span>
+        <span className="text-muted-foreground text-xs">{UNIT_LABELS[unit] ?? unit}</span>
       </figcaption>
       <div className="h-56 w-full" role="img" aria-label={`${spec.title}. ${summary}`}>
         <ResponsiveContainer width="100%" height="100%">

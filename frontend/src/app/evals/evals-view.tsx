@@ -8,7 +8,7 @@ import { pickHeadlineRun } from "@/components/home/eval-highlights";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { GITHUB_URL } from "@/lib/config";
 import { pct, seconds, usd } from "@/lib/format";
@@ -140,14 +140,14 @@ export function EvalsView() {
 
       {ablation?.rows ? (
         <Card>
-          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Ablation: what each component adds</CardTitle>
-              <CardDescription>
-                Same questions, one component added at a time · {ablation.date} · {ablation.llm}
-              </CardDescription>
-            </div>
-            <Tabs value={suite} onValueChange={setSuite}>
+          <Tabs value={suite} onValueChange={setSuite}>
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle>Ablation: what each component adds</CardTitle>
+                <CardDescription>
+                  Same questions, one component added at a time · {ablation.date} · {ablation.llm}
+                </CardDescription>
+              </div>
               <TabsList>
                 {Object.keys(latest.ablations ?? {}).map((k) => (
                   <TabsTrigger key={k} value={k}>
@@ -155,25 +155,27 @@ export function EvalsView() {
                   </TabsTrigger>
                 ))}
               </TabsList>
-            </Tabs>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {suite.includes("_h") ? (
-              <p className="border-warning/30 bg-warning/10 rounded-lg border px-3 py-2 text-sm">
-                The answer-writing model was made to state wrong numbers in {suite.split("_h")[1]}% of
-                answers. Watch &ldquo;confidently wrong&rdquo; drop to zero when the verifier is added: bad
-                figures are caught and withheld instead of shown.
-              </p>
-            ) : null}
-            <AblationChart rows={ablation.rows} />
-            <MetricsTable
-              rows={ablation.rows.map((r) => ({
-                name: r.label,
-                summary: r.summary,
-                highlight: r.config === "agent_full",
-              }))}
-            />
-          </CardContent>
+            </CardHeader>
+            <TabsContent value={suite}>
+              <CardContent className="space-y-6">
+                {suite.includes("_h") ? (
+                  <p className="border-warning/30 bg-warning/10 rounded-lg border px-3 py-2 text-sm">
+                    The answer-writing model was made to state wrong numbers in {suite.split("_h")[1]}% of
+                    answers. Watch &ldquo;confidently wrong&rdquo; drop to zero when the verifier is added:
+                    bad figures are caught and withheld instead of shown.
+                  </p>
+                ) : null}
+                <AblationChart rows={ablation.rows} />
+                <MetricsTable
+                  rows={ablation.rows.map((r) => ({
+                    name: r.label,
+                    summary: r.summary,
+                    highlight: r.config === "agent_full",
+                  }))}
+                />
+              </CardContent>
+            </TabsContent>
+          </Tabs>
         </Card>
       ) : null}
 
@@ -264,7 +266,7 @@ export function EvalsView() {
                   href={`${GITHUB_URL}/blob/main/${path}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-primary inline-flex items-center gap-1 underline-offset-4 hover:underline"
+                  className="text-primary inline-flex items-center gap-1 underline underline-offset-4"
                 >
                   {label} <ExternalLink className="size-3" />
                 </a>

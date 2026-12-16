@@ -85,3 +85,18 @@ A running log of real problems hit while building FilingLens. The README summari
 ## 2026-12-16 — Flaky screenshot tests were the rate limiter working
 - Playwright asks ~10 questions from one IP within seconds; the API's 10/minute limit answered "slow down" and the
   answer never appeared. `scripts/e2e.sh` starts its own API with `RATE_LIMIT=1000/minute`; production is unchanged.
+
+## 2026-12-16 — Lighthouse mobile performance 69 on the landing page
+- **Symptom:** desktop 100, mobile 69, with 4.7 s total blocking time in one "unattributable" long task (no script).
+- **Cause:** a `backdrop-blur` card over a masked background grid. Under mobile CPU throttling, the blur raster
+  cost ~4.6 s. Removing it (the card was 80% opaque anyway): TBT 50 ms, score 100.
+- **Second one:** `/research` mobile LCP was 4.7 s because `useSearchParams` forced the whole app behind a
+  Suspense boundary, so nothing rendered until hydration. Reading `?q=` from `window.location` inside the effect
+  lets the page server-render: LCP 0.8 s.
+- **Lesson:** measure on the throttled mobile profile, and when the long task isn't any script, look at paint
+  effects.
+
+## 2026-12-16 — The demo GIF hid the most important thing on screen
+- Recording the demo showed that after an answer arrived the page scrolled to its *end*, so on tall answers the
+  "All numbers verified" badge was above the fold. Completed turns now scroll to the answer's start. The e2e run
+  also gets its own `PIPELINE_VERSION`, so cached answers from earlier builds can't leak into tests.

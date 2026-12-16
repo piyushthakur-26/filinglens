@@ -96,7 +96,8 @@ export function StepSummary({ steps, className }: { steps: StepEvent[]; classNam
     .map((s) => s.label.toLowerCase());
   return (
     <span className={cn("text-muted-foreground text-xs", className)}>
-      {steps.length} steps{tools.length ? ` · ${tools.join(", ")}` : ""}
+      {steps.length} {steps.length === 1 ? "step" : "steps"}
+      {tools.length ? ` · ${tools.join(", ")}` : ""}
       {done?.detail ? ` · ${done.detail}` : ""}
     </span>
   );

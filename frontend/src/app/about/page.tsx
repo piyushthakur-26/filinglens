@@ -112,7 +112,7 @@ export default function AboutPage() {
           href={GITHUB_URL}
           target="_blank"
           rel="noreferrer"
-          className="text-primary inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+          className="text-primary inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
         >
           Source code, ADRs and eval results on GitHub <ExternalLink className="size-3.5" />
         </a>

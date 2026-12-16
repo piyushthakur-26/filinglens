@@ -74,7 +74,11 @@ export function TurnView({
       : null);
 
   return (
-    <section className="space-y-4" aria-label={`Question: ${turn.question}`}>
+    <section
+      id={`turn-${turn.id}`}
+      className="scroll-mt-4 space-y-4"
+      aria-label={`Question: ${turn.question}`}
+    >
       <div className="flex justify-end">
         <p className="bg-muted max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-[15px]">
           {turn.question}

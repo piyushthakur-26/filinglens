@@ -110,8 +110,9 @@ endif
 e2e: ## Playwright e2e (starts API + production web build itself; needs `make ingest-fixtures`)
 	scripts/e2e.sh --project=desktop
 
-screenshots: ## Regenerate docs/screenshots/*.png (desktop + mobile) from the live stack
+screenshots: ## Regenerate docs/screenshots/*.png (desktop + mobile) and demo.gif from the live stack
 	scripts/e2e.sh --project=screenshots
+	$(PY) scripts/make_demo_gif.py
 
 mcp: ## Run the MCP server over stdio
 	$(PY) -m backend.mcp_server
