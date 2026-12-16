@@ -179,7 +179,7 @@ full CI, then builds and pushes the image and runs `deploy.sh`, all through Work
 
 ## 6. Post-deploy checks (all options)
 ```bash
-cd frontend && E2E_BASE_URL=https://<your-vercel-app>.vercel.app npm run test:live   # desktop + mobile
+cd frontend && E2E_BASE_URL=https://filinglens-gamma.vercel.app npm run test:live   # desktop + mobile
 ```
 By hand, check:
 - the first question after idle shows the "waking up the server" note;
@@ -192,11 +192,12 @@ Record the results below.
 
 | Date | Check | Result |
 |---|---|---|
-| | `npm run test:live` | |
-| | Cold start time (first `/health`) | |
-| | Cached example latency | |
-| | Rate limit + demo-limit messages | |
-| | Lighthouse (mobile) on the live URL | |
+| 2026-12-17 | `npm run test:live` (desktop + Pixel 7) against https://filinglens-gamma.vercel.app | 6/6 passed (14.5 s), with CORS locked to the site |
+| 2026-12-17 | Deploy-time warm-up, real LLM (Gemini → Groq) on Render free | 6/6 examples verified or correctly refused; 16–78 s uncached |
+| 2026-12-17 | Cached example latency | 0.16 s (`/ask`); `/health` 0.5 s warm |
+| 2026-12-17 | Rate limit | 429 after 10/min per visitor. A spoofed `X-Forwarded-For` doesn't bypass it (`TRUSTED_PROXY_HOPS=3`, ADR 0008) |
+| 2026-12-17 | Security headers | Site: CSP, HSTS (preload), nosniff, DENY framing, Permissions-Policy. API: nosniff, DENY, no-referrer, HSTS |
+| 2026-12-17 | Memory on the 512 MB instance | No OOM/restart events after warm-up; ~335 MB peak measured locally (ONNX_THREADS=1) |
 
 ## Operations
 - **Render:** see logs in the dashboard (*filinglens-api → Logs*; JSON, with request IDs). To roll back,

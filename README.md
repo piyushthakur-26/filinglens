@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <b>Live demo:</b> <i>coming with the deployment (Phase 12)</i> ·
+  <b>Live demo:</b> <a href="https://filinglens-gamma.vercel.app">filinglens-gamma.vercel.app</a> (API: <a href="https://filinglens-api-3qxn.onrender.com/docs">Render</a>; the free API sleeps when idle, so the first answer can take ~1 min) ·
   <a href="docs/SPEC.md">Spec</a> · <a href="evals/results/LATEST.md">Eval results</a> · <a href="docs/adr/">Design decisions</a> · <a href="docs/deployment.md">Deployment</a>
 </p>
 

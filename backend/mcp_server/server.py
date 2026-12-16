@@ -66,7 +66,7 @@ def build_server(
                 holder["runner"].retriever.check_embedder()
             return holder["runner"]
 
-    server = MCPServer("filinglens", instructions=INSTRUCTIONS, version="0.1.0")
+    server = MCPServer("filinglens", instructions=INSTRUCTIONS, version="1.0.0")
 
     @server.tool(annotations=READ_ONLY, structured_output=False)
     async def ask_filings(question: str, company: str | None = None, fiscal_year: int | None = None) -> str:
