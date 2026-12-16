@@ -29,6 +29,9 @@ env:
   DATABASE_URL: postgresql://postgres:postgres@localhost:5432/filinglens
   READER_DATABASE_URL: postgresql://filinglens_reader:reader_password@localhost:5432/filinglens
 
+permissions:
+  contents: read
+
 jobs:
   smoke:
     name: Smoke eval gate (offline)
