@@ -44,15 +44,15 @@ def main() -> None:
     args = parser.parse_args()
 
     env = read_env(args.file)
+    if "-pooler." in env.get("DATABASE_URL", ""):
+        # Neon's direct endpoint is the pooled host without "-pooler" (no PgBouncer: safest for psycopg).
+        env["DATABASE_URL"] = env["DATABASE_URL"].replace("-pooler.", ".", 1)
+        print("note: using Neon's direct endpoint (removed '-pooler' from the host)")
     if env.get("DATABASE_URL") and env.get("READER_DB_PASSWORD") and not env.get("READER_DATABASE_URL"):
         env["READER_DATABASE_URL"] = reader_url(env["DATABASE_URL"], env["READER_DB_PASSWORD"])
     problems = [k for k in REQUIRED if k not in env]
     if env.get("DATABASE_URL") and not env["DATABASE_URL"].startswith(("postgresql://", "postgres://")):
         problems.append("DATABASE_URL (should start with postgresql://)")
-    if env.get("DATABASE_URL") and "-pooler" in env["DATABASE_URL"]:
-        problems.append(
-            "DATABASE_URL (use the direct URL: turn off connection pooling in Neon's Connect dialog)"
-        )
     print("filled in:", ", ".join(sorted(env)) or "nothing yet")
     if problems:
         sys.exit("missing or wrong: " + ", ".join(problems))
