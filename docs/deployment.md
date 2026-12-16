@@ -17,7 +17,7 @@ Before you start: `gh auth login`; install the gcloud CLI (`brew install --cask 
 sign-in is fine). Set these for the session:
 
 ```bash
-export GITHUB_REPO=<your-github-username>/filinglens
+export GITHUB_REPO=piyushthakur-26/filinglens
 export GCP_PROJECT_ID=filinglens-<something-unique>
 export GCP_REGION=asia-south1          # Mumbai
 ```
@@ -114,7 +114,7 @@ environment variables (Production):
 |---|---|
 | `NEXT_PUBLIC_API_URL` | the Cloud Run URL printed by `deploy.sh` |
 | `NEXT_PUBLIC_SITE_URL` | `https://<your-vercel-app>.vercel.app` |
-| `NEXT_PUBLIC_GITHUB_URL` | `https://github.com/<you>/filinglens` |
+| `NEXT_PUBLIC_GITHUB_URL` | `https://github.com/piyushthakur-26/filinglens` |
 
 Deploy. Then re-run `WEB_ORIGIN=https://<your-vercel-app>.vercel.app infra/gcp/setup.sh` (press Enter at each
 secret prompt to keep the values) to restrict bucket CORS and set the `WEB_ORIGIN` repo variable. Vercel

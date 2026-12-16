@@ -9,6 +9,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/piyushthakur-26/filinglens/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/piyushthakur-26/filinglens/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/piyushthakur-26/filinglens/actions/workflows/evals.yml"><img alt="Evals" src="https://github.com/piyushthakur-26/filinglens/actions/workflows/evals.yml/badge.svg" /></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green" />
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" />
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs" />
