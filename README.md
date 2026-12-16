@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <b>Live demo:</b> <a href="https://filinglens-gamma.vercel.app">filinglens-gamma.vercel.app</a> (API: <a href="https://filinglens-api-3qxn.onrender.com/docs">Render</a>; free tiers: a keep-warm ping stops the API sleeping, but a fresh question takes ~5–20 s) ·
+  <b>Live demo:</b> <a href="https://filinglens-gamma.vercel.app">filinglens-gamma.vercel.app</a> (API: <a href="https://filinglens-api-3qxn.onrender.com/docs">Render</a>; free tiers: example questions are cached and instant; a fresh question takes ~30–80 s on the free 0.1-CPU host) ·
   <a href="docs/SPEC.md">Spec</a> · <a href="evals/results/LATEST.md">Eval results</a> · <a href="docs/adr/">Design decisions</a> · <a href="docs/deployment.md">Deployment</a>
 </p>
 
@@ -123,7 +123,7 @@ Suzuki (1,195 pages), answered live by Gemini 3.5 Flash-Lite (Groq fallback) on 
 
 | Accuracy | Confidently wrong ↓ | Numeric ±1% | Citation precision | Hit@5 | Faithfulness (judge) | p50 / p95 latency |
 |---:|---:|---:|---:|---:|---:|---:|
-| **92%** (23/25) | **0%** | 95% | 94% | 91% | 95% | 7.7 s / 20.1 s |
+| **92%** (23/25) | **0%** | 95% | 94% | 91% | 95% | 7.7 s / 20.1 s (laptop) |
 
 By type: lookups 13/14, calculations 4/4, comparisons 2/2, explanations 2/3, refusals 2/2. Every answer it gave
 was verified against its cited pages. The two misses were honest non-answers, not wrong ones. One was an LLM
