@@ -4,6 +4,8 @@ name: Keep API warm
 # Pinging the DB-free /livez every 10 minutes keeps it up: one always-on service uses ~744 of the 750 free
 # instance-hours a month. It never touches Postgres, so Neon still scales to zero between real questions.
 # Turn it off by disabling this workflow (Actions → Keep API warm → Disable) or deleting the API_URL variable.
+# Backup only: GitHub ran this schedule twice in 13 hours on 2026-12-17, so the live demo is kept awake by a free
+# cron-job.org job (every 5 minutes, same URL; see docs/deployment.md).
 on:
   schedule:
     - cron: "*/10 * * * *" # GitHub may delay scheduled runs by a few minutes under load

@@ -33,7 +33,7 @@ test("demo frames", async ({ page }) => {
 
   const box = page.getByLabel("Your question");
   await box.click();
-  const question = "Compare ACME and Globex debt to equity in FY25";
+  const question = "Compare Infosys and Maruti Suzuki net profit margin for FY25";
   for (let i = 0; i < question.length; i += 3) {
     await box.fill(question.slice(0, i + 3));
     await snap();

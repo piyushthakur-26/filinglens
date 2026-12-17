@@ -184,3 +184,14 @@ The fixture PDFs were tidy. Infosys, HDFC Bank and Maruti Suzuki FY25 (369, 590 
   depended on Groq's last few dozen requests until the Pacific-midnight reset; cached examples kept working.
 - **Lesson:** run real-model evals with a separate key (or the bring-your-own-key path), or late in the quota
   day, and keep `--sleep` and the LLM response cache on when re-running.
+
+## 2026-12-17 — Two production gaps found by looking at the live site
+- **GitHub's scheduler is not a keep-alive.** The `*/10` keep-warm workflow ran twice in 13 hours, so the free
+  API slept and the first visitor waited ~30–60 s. A free external cron (cron-job.org, every 5 minutes) is
+  reliable; the GitHub workflow stays as a backup. **Lesson:** check the run history of anything scheduled,
+  not just its YAML.
+- **Every pool needs the dead-connection check.** The fix for Neon killing idle connections went into the main
+  pool only. LangGraph's checkpointer has its own pool, so the first cached answer after Neon suspended failed
+  with `AdminShutdown` ("Something went wrong" in the UI). Found by re-recording the README screenshots against
+  production. **Lesson:** after a fix, list every place the same resource is created (`grep ConnectionPool`)
+  and test the failure itself (the regression test kills all backends with `pg_terminate_backend`).

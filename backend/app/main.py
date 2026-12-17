@@ -51,7 +51,7 @@ from backend.llm.factory import build_llm
 
 log = logging.getLogger("filinglens.api")
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 DEMO_LIMIT_MESSAGE = (
     "Demo limit reached — add your own free Gemini key (Settings → API key) or try again tomorrow."
 )
@@ -116,6 +116,9 @@ def _open_services(settings: Settings) -> AppServices:
         min_size=1,
         max_size=10,
         kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+        # Neon suspends idle compute and kills pooled connections: test each one on checkout, or the
+        # first question after a quiet spell fails with AdminShutdown (as the main pool already does).
+        check=ConnectionPool.check_connection,
         open=True,
         name="checkpointer",
     )

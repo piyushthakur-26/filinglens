@@ -5,6 +5,16 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-17
+### Fixed
+- The first question after Neon suspended its idle compute failed with "Something went wrong": LangGraph's
+  checkpointer pool handed out a connection Neon had killed. It now tests each connection on checkout, like the
+  main pool (regression test kills every backend mid-run).
+### Changed
+- The live API is kept awake by a cron-job.org ping every 5 minutes; GitHub's scheduled workflow ran only twice
+  in 13 hours and stays as a backup.
+- README demo GIF and screenshots re-recorded on the real FY25 reports (they showed the fictional fixtures).
+
 ## [1.1.1] - 2026-12-17
 ### Fixed
 - The API was OOM-killed on Render (512 MB) by the cross-encoder on full-length real chunks: ONNX Runtime's

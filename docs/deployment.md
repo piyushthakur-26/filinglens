@@ -5,6 +5,12 @@
 dataset. Cost: **₹0**. Render spins the API down after 15 minutes idle. The next visit wakes it in about a
 minute: the UI pings `/health` on page load and shows a "waking up" note.
 
+**Keeping it awake:** a free [cron-job.org](https://cron-job.org) job (owner's account) requests
+`https://filinglens-api-3qxn.onrender.com/livez` every 5 minutes. `/livez` never touches Postgres, so Neon still
+scales to zero. One always-on service uses ~744 of Render's 750 free instance-hours a month. The first run after a
+sleep shows "Failed (output too large)": that is Render's wake-up page, and the runs after it return 200. The
+GitHub `keep-warm.yml` schedule is only a backup: GitHub delays and drops scheduled runs.
+
 ```
 Browser ──► Vercel (Next.js) ──SSE──► Render: filinglens-api (Docker) ──► Neon Postgres
                                          │  env: set through the Render API (copied from GitHub Actions secrets)

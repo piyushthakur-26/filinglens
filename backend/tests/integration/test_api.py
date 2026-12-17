@@ -207,3 +207,22 @@ def test_usage_metrics_and_evals_endpoints(client):
     latest = client.get("/evals/latest")
     assert latest.status_code in (200, 404) and "live" in latest.json()
     assert client.get("/openapi.json").json()["info"]["title"] == "FilingLens API"
+
+
+def test_survives_the_database_killing_idle_connections(test_db):
+    """Neon suspends idle compute and kills every pooled connection; the next question must still work."""
+    import psycopg
+
+    q = unique("What was ACME's FY25 revenue?")
+    with make_client(test_db) as c:
+        assert c.post("/ask?stream=false", json={"question": q}).status_code == 200
+        with psycopg.connect(test_db, autocommit=True) as admin:
+            killed = admin.execute(
+                "SELECT count(*) AS n FROM (SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                " WHERE datname = current_database() AND pid <> pg_backend_pid()) t"
+            ).fetchone()
+        assert killed and killed[0] >= 2  # both the app pool and the checkpointer pool lost connections
+        cached = c.post("/ask?stream=false", json={"question": q}).json()  # cache hit → checkpointer write
+        assert cached["cached"] is True and "12,450" in cached["answer"]
+        fresh = c.post("/ask?stream=false", json={"question": unique("What was Globex's FY25 PAT?")}).json()
+        assert "600" in fresh["answer"]

@@ -2,7 +2,8 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-// `npm run screenshots` → docs/screenshots/*.png (used in the README). Needs the live local stack.
+// `make screenshots` → docs/screenshots/*.png (used in the README). Uses the example questions of the real
+// corpus; run it against the production site (E2E_BASE_URL=https://…), whose example answers are cached.
 const OUT = path.resolve(process.cwd(), "../docs/screenshots");
 
 const viewports = {
@@ -17,12 +18,13 @@ for (const [device, viewport] of Object.entries(viewports)) {
     test(`home ${device}`, async ({ page }) => {
       await page.goto("/");
       await page.waitForLoadState("networkidle");
+      await expect(page.getByText("Infosys").first()).toBeVisible({ timeout: 90_000 });
       await page.screenshot({ path: `${OUT}/home-${device}.png` });
     });
 
     test(`research ${device}`, async ({ page }) => {
       await page.goto(
-        "/research?q=" + encodeURIComponent("Compare ACME and Globex net profit margin for FY25"),
+        "/research?q=" + encodeURIComponent("Compare Infosys and Maruti Suzuki net profit margin for FY25"),
       );
       await expect(page.getByRole("article", { name: "Answer" })).toBeVisible();
       await page.waitForTimeout(600);
@@ -30,7 +32,7 @@ for (const [device, viewport] of Object.entries(viewports)) {
     });
 
     test(`citation ${device}`, async ({ page }) => {
-      await page.goto("/research?q=" + encodeURIComponent("What is ACME's debt to equity ratio in FY25?"));
+      await page.goto("/research?q=" + encodeURIComponent("What was Infosys's revenue in FY25?"));
       const answer = page.getByRole("article", { name: "Answer" });
       await expect(answer).toBeVisible();
       await answer
