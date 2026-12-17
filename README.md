@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" alt="Asking FilingLens to compare two companies' debt-to-equity: the answer arrives with a verified-numbers badge, citation chips and a chart, and a citation opens the report page with the figures highlighted" width="900" />
+  <img src="docs/screenshots/demo.gif" alt="Asking FilingLens to compare Infosys and Maruti Suzuki net profit margin for FY25: the answer arrives with a verified-numbers badge, citation chips and a chart, and a citation opens the annual-report page with the figures highlighted" width="900" />
 </p>
 
 > **Research tool, not investment advice.** FilingLens answers only from companies' published annual reports and
@@ -196,7 +196,7 @@ The full log is in [`docs/lessons.md`](docs/lessons.md). Highlights:
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/citation-desktop.png" alt="Source viewer: the cited balance-sheet page with the figures used in the answer highlighted" /></td>
+    <td><img src="docs/screenshots/citation-desktop.png" alt="Source viewer: the cited page of Infosys's FY25 annual report with the figures used in the answer highlighted" /></td>
     <td><img src="docs/screenshots/evals-desktop.png" alt="Evals page: ablation chart of accuracy and confidently-wrong rate as each component is added" /></td>
   </tr>
   <tr>

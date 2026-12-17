@@ -5,6 +5,18 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-17
+### Fixed
+- The verifier accepted a figure restated in another unit when only the digits matched: a cached example said
+  "₹1,52,913 crore (₹152,913 million)" (152,913 crore is 1,529,130 million) and was marked verified. A number
+  written with a different unit must now match after conversion, in claims and in the narrative.
+- A comparison claim without numbers that cites only calculations ("Infosys's margin is higher than Maruti
+  Suzuki's" [C1][C2]) was marked unsupported, because calculations have no page. It is now checked against the
+  calculations' company and metric and their input facts' pages.
+### Changed
+- `pipeline_version` 2026.12.3: cached answers were produced by the looser verifier and are regenerated.
+- README demo GIF and screenshots re-recorded on the real FY25 reports (they showed the fictional fixtures).
+
 ## [1.1.2] - 2026-12-17
 ### Fixed
 - The first question after Neon suspended its idle compute failed with "Something went wrong": LangGraph's
@@ -13,7 +25,6 @@ versions follow [SemVer](https://semver.org/).
 ### Changed
 - The live API is kept awake by a cron-job.org ping every 5 minutes; GitHub's scheduled workflow ran only twice
   in 13 hours and stays as a backup.
-- README demo GIF and screenshots re-recorded on the real FY25 reports (they showed the fictional fixtures).
 
 ## [1.1.1] - 2026-12-17
 ### Fixed

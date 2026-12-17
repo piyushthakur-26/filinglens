@@ -75,14 +75,14 @@ def _wrong_column_hint(number: float, fact: Fact) -> str:
 
 
 def _same_figure(number: float, unit: str | None, value: float, scale: str | None) -> bool:
-    """`number` (as written, e.g. 134,882 'million') is `value` (in `scale`, e.g. crore)."""
-    if matches_rounded(number, value) or close_enough(number, value):
-        return True
-    if unit and scale and unit in UNIT_SCALE and scale in UNIT_SCALE:
-        return close_enough(convert(number, unit, scale), value) or matches_rounded(
-            convert(number, unit, scale), value
-        )
-    return False
+    """`number` (as written, e.g. 134,882 'million') is `value` (in `scale`, e.g. crore).
+
+    When both units are known and differ, only the converted number counts: "152,913 million" is not
+    ₹152,913 crore, even though the digits match.
+    """
+    if unit and scale and unit in UNIT_SCALE and scale in UNIT_SCALE and unit != scale:
+        return matches_rounded(convert(number, unit, scale), value)
+    return matches_rounded(number, value) or close_enough(number, value)
 
 
 def matches_rounded(value: float, target: float) -> bool:
@@ -154,9 +154,7 @@ class Verifier:
     def _supported(self, number: float, unit: str | None, source_id: str) -> bool:
         if source_id in self.facts:
             fact = self.facts[source_id]
-            same = matches_rounded(number, fact.value)
-            if not same and claim_scale(unit) and claim_scale(fact.unit):
-                same = close_enough(convert(number, claim_scale(unit), claim_scale(fact.unit)), fact.value)  # type: ignore[arg-type]
+            same = _same_figure(number, claim_scale(unit), fact.value, claim_scale(fact.unit))
             return same and self.fact_verified(source_id)
         if source_id in self.calcs:
             calc = self.calcs[source_id]
@@ -218,6 +216,12 @@ class Verifier:
             elif sid in self.facts:
                 f = self.facts[sid]
                 texts.append(self.pages.get((f.document_id, f.source_page), ""))
+            elif sid in self.calcs:
+                # A calculation has no page: its text is what it computed and the pages of its inputs, so a
+                # comparison like "Infosys's margin is higher than Maruti's" [C1][C2] can be checked.
+                calc = self.calcs[sid]
+                texts.append(f"{calc.company} {calc.metric.replace('_', ' ')}")
+                texts.append(self._source_pages_text([f for f in calc.inputs.values() if f in self.facts]))
         return "\n".join(texts)
 
     def verify(self, draft: AnswerDraft) -> VerificationReport:
@@ -229,7 +233,7 @@ class Verifier:
         checks: list[ClaimCheck] = []
         issues: list[str] = []
         n_checked = n_ok = 0
-        verified_values: list[float] = []
+        verified_values: list[tuple[float, str | None]] = []
         for i, claim in enumerate(draft.claims):
             unknown = [s for s in claim.sources if s not in known]
             if not claim.sources or unknown:
@@ -261,7 +265,7 @@ class Verifier:
                     wrong_column.append(_wrong_column_hint(number, clash))
                 elif any(self._supported(number, claim.unit, s) for s in claim.sources):
                     n_ok += 1
-                    verified_values.append(number)
+                    verified_values.append((number, claim_scale(claim.unit)))
                 else:
                     missing.append(number)
             if missing:
@@ -282,9 +286,7 @@ class Verifier:
         for m in extract_numbers(_MARKER_RE.sub(" ", draft.narrative)):
             if float(m.value).is_integer() and 0 <= m.value <= 3:
                 continue
-            if any(matches_rounded(m.value, v) or close_enough(m.value, v) for v in verified_values):
-                continue
-            if any(_same_figure(m.value, m.unit, value, scale) for value, scale in backing):
+            if any(_same_figure(m.value, m.unit, value, scale) for value, scale in verified_values + backing):
                 continue
             unit = m.unit and f"INR {m.unit}"
             if clash := self._other_column_of_a_fact_row(m.value, unit):

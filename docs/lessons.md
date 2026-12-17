@@ -195,3 +195,7 @@ The fixture PDFs were tidy. Infosys, HDFC Bank and Maruti Suzuki FY25 (369, 590 
   with `AdminShutdown` ("Something went wrong" in the UI). Found by re-recording the README screenshots against
   production. **Lesson:** after a fix, list every place the same resource is created (`grep ConnectionPool`)
   and test the failure itself (the regression test kills all backends with `pg_terminate_backend`).
+- **Matching digits is not matching figures.** The re-recorded screenshot showed a cached, "verified" answer
+  with "₹1,52,913 crore (₹152,913 million)". The verifier compared the bare number before trying the unit, so
+  152,913 matched the crore fact whatever unit followed it. A number with an explicit, different unit now has to
+  convert to the fact. **Lesson:** look at the actual output a feature shows the public, not only at its badge.

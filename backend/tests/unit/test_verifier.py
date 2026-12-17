@@ -205,3 +205,39 @@ def test_other_year_column_of_a_cited_row_is_rejected_even_with_evidence():
             claims=[Claim(text="FY25 PAT", value=value, unit=unit, sources=["F1", "E1"])],
         )
         assert Verifier([f], [], [chunk], pages).verify(right).status == "verified", (value, unit)
+
+
+def test_same_digits_in_another_unit_are_not_the_same_figure():
+    """Real case (cached production example): '₹1,52,913 crore (₹152,913 million)'. The digits match the fact,
+    but 152,913 crore is 1,529,130 million: a figure restated in another unit must convert, not just match."""
+    page = {(1, 9): "(₹ in crore)\nRevenue from operations 152,913.0 141,858.2"}
+    f = fact("F1", "revenue", 152913.0, 1, 9)
+    claim = Claim(text="Revenue was ₹1,52,913 crore", value=152913, unit="INR crore", sources=["F1"])
+    wrong = AnswerDraft(narrative="Revenue was ₹1,52,913 crore [F1] (₹152,913 million).", claims=[claim])
+    report = Verifier([f], [], [], page).verify(wrong)
+    assert report.status == "partial" and any("152,913" in i for i in report.issues)
+    right = AnswerDraft(narrative="Revenue was ₹1,52,913 crore [F1] (₹1,529,130 million).", claims=[claim])
+    assert Verifier([f], [], [], page).verify(right).status == "verified"
+    wrong_claim = Claim(text="Revenue was ₹152,913 million", value=152913, unit="INR million", sources=["F1"])
+    report = Verifier([f], [], [], page).verify(AnswerDraft(narrative="Revenue [F1].", claims=[wrong_claim]))
+    assert report.status == "unverified"
+
+
+def test_comparison_claim_citing_calculations_is_checked_against_them():
+    """Real case: 'Infosys margin is higher than Maruti Suzuki margin' [C1, C2] has no number and calculations
+    have no page, so it was marked unsupported and the answer showed a warning."""
+    facts = [fact("F1", "pat", 1743, 1, 4), fact("F2", "revenue", 12450, 1, 4)]
+    calc = Calculation(id="C1", ticker="ACME", company="ACME Ltd", fiscal_year=2025, metric="net_profit_margin",
+                       expression="pat / revenue * 100", inputs={"pat": "F1", "revenue": "F2"},
+                       values={"pat": 1743, "revenue": 12450}, result=14.0, unit="%")  # fmt: skip
+    claims = [
+        Claim(text="ACME net profit margin was 14.00%", value=14.0, unit="%", sources=["C1"]),
+        Claim(text="ACME's margin is higher than last year's", sources=["C1"]),
+    ]
+    draft = AnswerDraft(narrative="ACME's margin was 14.00% [C1], higher than last year.", claims=claims)
+    assert Verifier(facts, [calc], [], PAGES).verify(draft).status == "verified"
+    unrelated = Claim(text="Globex dominates the export market for turbines", sources=["C1"])
+    report = Verifier(facts, [calc], [], PAGES).verify(
+        draft.model_copy(update={"claims": [*claims, unrelated]})
+    )
+    assert report.status == "partial"
