@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use FilingLens in your work, please cite it as below."
+title: "FilingLens: verified, cited answers from Indian annual reports"
+abstract: >-
+  An agentic research analyst for annual reports of Indian listed companies. Hybrid retrieval (pgvector, Postgres
+  full-text search, reciprocal rank fusion, cross-encoder reranking), a read-only SQL tool over extracted
+  financials, a calculator, and a deterministic verifier that checks every number against the page it cites.
+type: software
+authors:
+  - given-names: Piyush
+    family-names: Thakur
+repository-code: "https://github.com/piyushthakur-26/filinglens"
+url: "https://filinglens-gamma.vercel.app"
+license: MIT
+version: 1.1.3
+date-released: 2026-12-17
+keywords:
+  - retrieval-augmented generation
+  - LLM agents
+  - LangGraph
+  - pgvector
+  - financial documents
+  - evaluation
