@@ -1,4 +1,4 @@
-"""FilingLens as an MCP server: any MCP client (Claude Desktop, Cursor, ...) can research Indian annual reports.
+"""FilingLens as an MCP server: any MCP client (Cursor, VS Code, ...) can research Indian annual reports.
 
 Tools
 - `ask_filings(question, company?, fiscal_year?)`: the full agent (plan → SQL tool / search → calculator →

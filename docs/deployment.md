@@ -5,7 +5,7 @@
 dataset. Cost: **₹0**. Render spins the API down after 15 minutes idle. The next visit wakes it in about a
 minute: the UI pings `/health` on page load and shows a "waking up" note.
 
-**Keeping it awake:** a free [cron-job.org](https://cron-job.org) job (owner's account) requests
+**Keeping it awake:** a free [cron-job.org](https://cron-job.org) job requests
 `https://filinglens-api-3qxn.onrender.com/livez` every 5 minutes. `/livez` never touches Postgres, so Neon still
 scales to zero. One always-on service uses ~744 of Render's 750 free instance-hours a month. The first run after a
 sleep shows "Failed (output too large)": that is Render's wake-up page, and the runs after it return 200. The
@@ -42,7 +42,7 @@ see `docs/lessons.md`.
    ```bash
    set -a; . ./.env.production; set +a
    env -u VIRTUAL_ENV uv run alembic -c backend/db/alembic.ini upgrade head
-   EMBEDDER=fastembed RERANKER=fastembed make ingest            # PDFs in data/raw/ (TODO-HUMAN §2)
+   EMBEDDER=fastembed RERANKER=fastembed make ingest            # PDFs in data/raw/ (docs/adding-reports.md)
    env -u VIRTUAL_ENV uv run --with huggingface_hub python infra/hf/upload_pdfs.py
    ```
 6. **Deploy the API:** `gh workflow run deploy-render.yml`, then `gh run watch`. The workflow runs:
@@ -145,7 +145,7 @@ Ingest locally against Neon. Your laptop does the heavy parsing; Cloud Run never
 ```bash
 export DATABASE_URL='<Neon direct URL>' READER_DB_PASSWORD='<reader password>'   # this shell only
 env -u VIRTUAL_ENV uv run alembic -c backend/db/alembic.ini upgrade head
-EMBEDDER=fastembed RERANKER=fastembed make ingest      # PDFs from data/raw/ (see TODO-HUMAN.md §2)
+EMBEDDER=fastembed RERANKER=fastembed make ingest      # PDFs from data/raw/ (docs/adding-reports.md)
 infra/gcp/upload_pdfs.sh                               # PDFs → bucket, for the in-app viewer
 unset DATABASE_URL READER_DB_PASSWORD
 ```

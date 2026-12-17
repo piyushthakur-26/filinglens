@@ -1,4 +1,4 @@
-# Reports to ingest. The owner downloads each PDF from NSE
+# Reports to ingest. Each PDF is downloaded by hand from NSE
 # (https://www.nseindia.com/companies-listing/corporate-filings-annual-reports) and saves it as data/raw/<file>.
 # Ingestion never scrapes NSE/BSE; entries without a PDF on disk are reported as "missing" and skipped.
 # fiscal_year = the year the fiscal year ends (2025 = FY2024-25).

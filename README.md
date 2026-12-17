@@ -15,15 +15,22 @@
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" />
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs" />
   <img alt="LangGraph" src="https://img.shields.io/badge/agent-LangGraph-1C3C3C" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-189%20passed-brightgreen" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-212%20passed-brightgreen" />
   <img alt="Coverage" src="https://img.shields.io/badge/coverage-92%25-brightgreen" />
   <img alt="Lighthouse" src="https://img.shields.io/badge/Lighthouse-98%E2%80%93100-brightgreen" />
 </p>
 
 <p align="center">
-  <b>Live demo:</b> <a href="https://filinglens-gamma.vercel.app">filinglens-gamma.vercel.app</a> (API: <a href="https://filinglens-api-3qxn.onrender.com/docs">Render</a>; free tiers: example questions are cached and instant; a fresh question takes ~30–80 s on the free 0.1-CPU host) ·
-  <a href="docs/SPEC.md">Spec</a> · <a href="evals/results/LATEST.md">Eval results</a> · <a href="docs/adr/">Design decisions</a> · <a href="docs/deployment.md">Deployment</a>
+  <a href="https://filinglens-gamma.vercel.app"><b>Live demo</b></a> ·
+  <a href="docs/screenshots/filinglens-walkthrough.mp4"><b>Video walkthrough</b></a> ·
+  <a href="https://filinglens-api-3qxn.onrender.com/docs">API docs</a> ·
+  <a href="evals/results/LATEST.md">Eval results</a> ·
+  <a href="docs/adr/">Design decisions</a> ·
+  <a href="docs/lessons.md">Engineering log</a>
 </p>
+
+<p align="center"><sub>Runs on free tiers: the example questions are cached and answer instantly; a new question takes
+~30–80 s on the free 0.1-CPU API host.</sub></p>
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Asking FilingLens to compare Infosys and Maruti Suzuki net profit margin for FY25: the answer arrives with a verified-numbers badge, citation chips and a chart, and a citation opens the annual-report page with the figures highlighted" width="900" />
@@ -54,16 +61,16 @@ FilingLens is built around that one rule:
 
 | | |
 |---|---|
-| 🔎 **Hybrid retrieval** | pgvector (HNSW) + Postgres full-text search, fused with RRF in **one SQL statement**, then a cross-encoder reranker. Metadata filters (company, year) are `WHERE` clauses. |
-| 🧭 **Agentic loop** | LangGraph state machine: plan → tools → grade evidence → rewrite the query if evidence is thin (bounded) → answer → verify → repair. |
-| 🧮 **Tools, not guesses** | `query_financials` (parameterised, read-only DB role, 3 s timeout), `search_documents`, and an AST-safe `calculator`. |
-| ✅ **Deterministic verifier** | Checks every figure against the cited page's sanitised text; summed totals must have every part printed; derived numbers count only if their inputs verified. |
-| 🛡️ **Guardrails** | Refuses investment advice; strips prompt-injection text inside reports; input limits, per-IP rate limits, a daily request/cost budget and an answer cache. |
-| 💬 **Multi-turn** | "And what about FY24?" keeps context (LangGraph Postgres checkpointer). |
-| 📊 **Evals in CI** | Golden questions scored by code (numeric accuracy, citation precision, Hit@5, refusals, *confidently wrong*), plus an LLM judge for faithfulness. A pull request fails if a key metric drops > 5 points. |
-| 🔭 **Observability** | Langfuse traces of every node, tool call and LLM generation (tokens, cost, latency); JSON logs with request IDs. |
-| 🔌 **MCP server** | `ask_filings` and `list_companies` tools for Claude Desktop, Cursor and Claude Code. |
-| 🖥️ **Polished UI** | Next.js app with a live step timeline, citation chips, a PDF/page viewer with highlights, charts, history, dark/light and mobile layouts. Lighthouse 98–100 on every page (mobile and desktop). |
+| **Hybrid retrieval** | pgvector (HNSW) + Postgres full-text search, fused with RRF in **one SQL statement**, then a cross-encoder reranker. Metadata filters (company, year) are `WHERE` clauses. |
+| **Agentic loop** | LangGraph state machine: plan → tools → grade evidence → rewrite the query if evidence is thin (bounded) → answer → verify → repair. |
+| **Tools, not guesses** | `query_financials` (parameterised, read-only DB role, 3 s timeout), `search_documents`, and an AST-safe `calculator`. |
+| **Deterministic verifier** | Checks every figure against the cited page's sanitised text; summed totals must have every part printed; derived numbers count only if their inputs verified. |
+| **Guardrails** | Refuses investment advice; strips prompt-injection text inside reports; input limits, per-IP rate limits, a daily request/cost budget and an answer cache. |
+| **Multi-turn** | "And what about FY24?" keeps context (LangGraph Postgres checkpointer). |
+| **Evals in CI** | Golden questions scored by code (numeric accuracy, citation precision, Hit@5, refusals, *confidently wrong*), plus an LLM judge for faithfulness. A pull request fails if a key metric drops > 5 points. |
+| **Observability** | Langfuse traces of every node, tool call and LLM generation (tokens, cost, latency); JSON logs with request IDs. |
+| **MCP server** | `ask_filings` and `list_companies` tools, so any MCP client (Cursor, VS Code, desktop assistants) can query the reports. |
+| **Research UI** | Next.js app with a live step timeline, citation chips, a PDF/page viewer with highlights, charts, history, dark/light and mobile layouts. Lighthouse 98–100 on every page (mobile and desktop). |
 
 ## Architecture
 
@@ -205,6 +212,14 @@ The full log is in [`docs/lessons.md`](docs/lessons.md). Highlights:
   </tr>
 </table>
 
+<p align="center">
+  <img src="docs/screenshots/home-mobile.png" width="240" alt="Home page on a phone: the question box and example questions" />
+  &nbsp;
+  <img src="docs/screenshots/research-mobile.png" width="240" alt="A verified comparison answer on a phone, with citation chips and a chart" />
+  &nbsp;
+  <img src="docs/screenshots/citation-mobile.png" width="240" alt="The cited annual-report page on a phone, with the figures highlighted" />
+</p>
+
 ## Quickstart
 
 Runs fully offline with no API keys (deterministic FakeLLM + fixture reports). Requires
@@ -218,15 +233,16 @@ make dev               # API on :8000 + web on :3000  →  http://localhost:3000
 ```
 
 For real answers, put a free Gemini key in `.env` (`LLM_PROVIDER=gemini`, `GEMINI_API_KEY=…`) and add annual-report
-PDFs to `data/raw/` (see [`docs/TODO-HUMAN.md`](docs/TODO-HUMAN.md)), then run `make ingest`.
+PDFs to `data/raw/` (see [`docs/adding-reports.md`](docs/adding-reports.md)), then run `make ingest`.
 
 | Command | What it does |
 |---|---|
-| `make test` · `make cov` | 209 backend tests (unit + integration against real Postgres), 92% coverage |
+| `make test` · `make cov` | 212 backend tests (unit + integration against real Postgres), 92% coverage |
 | `make lint` · `make typecheck` | ruff, mypy `--strict` |
 | `make eval-smoke` | the CI eval gate |
 | `make ablation` | retrieval + pipeline ablations (clean and with injected hallucinations) |
-| `make e2e` · `make screenshots` | Playwright against the real stack (API + production web build) |
+| `make e2e` | Playwright against the local stack (API + production web build) |
+| `make screenshots` · `make walkthrough` | README screenshots, GIF and video, recorded from the live site |
 | `make mcp` | the MCP server over stdio |
 | `docker compose up --build` | the full stack in containers |
 
@@ -261,10 +277,10 @@ evals/          harness, metrics, judges, datasets/, results/
 frontend/       Next.js app + Playwright e2e
 infra/          Dockerfile.api, entrypoint
 scripts/        fixtures, FinanceBench download, e2e runner, cache warm-up
-docs/           SPEC, ADRs, lessons, TODO-HUMAN, MCP guide, screenshots
+docs/           ADRs, engineering log, deployment, adding reports, MCP guide, screenshots
 ```
 
-## Use it from Claude Desktop, Cursor or Claude Code (MCP)
+## Use it from an MCP client
 
 ```json
 {
@@ -298,23 +314,21 @@ Then ask *"Use FilingLens to compare Infosys and Maruti Suzuki net profit margin
 - Segment-level financials and peer-comparison tables
 - Human-in-the-loop review queue for low-confidence extractions
 
-## Acknowledgements
+## Prior art and credits
 
-Ideas were learned from these projects. **No code was copied**; notes are in
-[`docs/reference-notes.md`](docs/reference-notes.md).
+Before building, I studied how existing open-source financial-RAG projects handle verification, retrieval and
+evaluation (ReportLens, SEC Insights, annual-report-analyst and others), and designed FilingLens around the gaps
+I found: page-level, unit-aware verification, structured figures behind a read-only SQL tool, and evals that
+measure *confidently wrong* answers.
 
-- **ReportLens** (MIT): the verifier concept (strengthened here to page-level, unit-aware checks), the AST
-  calculator, and the exact-vs-semantic ablation design.
-- **bank-reports-agent**: an explicit bounded graph and baseline-vs-agent comparison on the same questions.
-- **Financial_Analysis_Agent**: the grade → rewrite loop, and detecting units deterministically.
-- **annual-report-analyst** (MIT): rewriting failed queries into annual-report vocabulary; comparing numbers by value
-  across Indian digit grouping.
-- **SEC Insights** (MIT): a side PDF viewer that jumps to the cited page.
-- **Dexter**: a hard step budget with a graceful "couldn't finish" answer.
-- **FinSight**: the observation that Indian reports mix crore and million.
 - **[FinanceBench](https://github.com/patronus-ai/financebench)** (CC-BY-NC-4.0): the public benchmark.
 - **[Docling](https://github.com/docling-project/docling)**: optional high-fidelity PDF parsing.
 - **Neon's hybrid-search guide**: RRF of keyword and vector search in SQL.
+
+## Author
+
+Built by **[Piyush Thakur](https://github.com/piyushthakur-26)**. Questions and feedback are welcome in
+[issues](https://github.com/piyushthakur-26/filinglens/issues).
 
 ## License
 

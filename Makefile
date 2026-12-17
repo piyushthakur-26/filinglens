@@ -4,11 +4,12 @@ UV := env -u VIRTUAL_ENV uv
 PY := $(UV) run python
 PG_BIN ?= $(shell brew --prefix postgresql@18 2>/dev/null)/bin
 PGDATA_DIR := .pgdata/data
+SITE ?= https://filinglens-gamma.vercel.app
 HAS_DOCKER := $(shell command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && echo yes)
 
 .DEFAULT_GOAL := help
 .PHONY: help setup db db-local db-stop migrate fixtures ingest ingest-fixtures test test-unit cov lint fmt typecheck \
-        eval-smoke eval-full ablation golden review dev api web e2e screenshots mcp docker-build clean
+        eval-smoke eval-full ablation golden review dev api web e2e screenshots walkthrough mcp docker-build clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -110,9 +111,13 @@ endif
 e2e: ## Playwright e2e (starts API + production web build itself; needs `make ingest-fixtures`)
 	scripts/e2e.sh --project=desktop
 
-screenshots: ## Regenerate docs/screenshots/*.png (desktop + mobile) and demo.gif from the live stack
-	scripts/e2e.sh --project=screenshots
+screenshots: ## Regenerate docs/screenshots/*.png + demo.gif from a site serving the real corpus (SITE=…)
+	cd frontend && E2E_BASE_URL=$(SITE) npx playwright test --project=screenshots screenshots demo
 	$(PY) scripts/make_demo_gif.py
+
+walkthrough: ## Record docs/screenshots/filinglens-walkthrough.mp4 from a site serving the real corpus (SITE=…)
+	cd frontend && E2E_BASE_URL=$(SITE) npx playwright test --project=screenshots walkthrough
+	$(UV) run --with imageio-ffmpeg python scripts/make_walkthrough_video.py
 
 mcp: ## Run the MCP server over stdio
 	$(PY) -m backend.mcp_server

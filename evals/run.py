@@ -509,7 +509,7 @@ def main(argv: list[str] | None = None) -> int:
         items = items[: args.limit]
     if not items:
         print(
-            f"No items in suite {args.suite!r} (see evals/datasets/schema.md and docs/TODO-HUMAN.md).",
+            f"No items in suite {args.suite!r} (see evals/datasets/schema.md).",
             file=sys.stderr,
         )
         return 2

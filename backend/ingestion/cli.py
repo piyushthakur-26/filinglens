@@ -3,7 +3,7 @@
     python -m backend.ingestion.cli --manifest data/manifest.yaml --pdf-dir data/raw
     python -m backend.ingestion.cli --manifest data/fixtures/manifest.yaml --pdf-dir data/fixtures --only ACME
 
-Reads PDFs the owner placed on disk; it never downloads or scrapes NSE/BSE.
+Reads PDFs placed in data/raw/ by hand; it never downloads or scrapes NSE/BSE.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     print("summary:", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
     if counts.get("missing"):
         print(
-            f"  ({counts['missing']} manifest entries have no PDF in {args.pdf_dir} yet - see docs/TODO-HUMAN.md)"
+            f"  ({counts['missing']} manifest entries have no PDF in {args.pdf_dir} yet - see docs/adding-reports.md)"
         )
     return 1 if counts.get("failed") else 0
 

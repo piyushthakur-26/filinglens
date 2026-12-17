@@ -103,7 +103,7 @@ A running log of real problems hit while building FilingLens. The README summari
 
 ## 2026-12-16 — "Free" hosting moved under us, and ONNX threads ate the RAM budget
 - **Symptom 1:** the Hugging Face Space deploy failed with `402 Payment Required`. Docker and Gradio Spaces on
-  free CPU now need PRO; only static Spaces are free. Earlier, Google Cloud billing had failed on the owner's card.
+  free CPU now need PRO; only static Spaces are free. Earlier, Google Cloud billing had failed on my card.
 - **Fix 1:** Render's free web service: no card, Docker, Singapore, a REST API (`infra/render/deploy.py`,
   ADR 0008). The deploy kits stay host-agnostic: the image and the migration step didn't change.
 - **Symptom 2:** the serve process peaked at ~560 MB RSS, over Render's 512 MB, with just the bge-small embedder

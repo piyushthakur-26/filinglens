@@ -1,4 +1,4 @@
-# Using FilingLens from Claude Desktop, Cursor or Claude Code (MCP)
+# Using FilingLens from an MCP client
 
 FilingLens ships an [MCP](https://modelcontextprotocol.io) server with two read-only tools:
 
@@ -14,8 +14,8 @@ on the fixture reports. Keys stay in `.env`; none go into the client config belo
 Prerequisites: `make setup`, a database with reports ingested (`make db && make ingest-fixtures`, or real reports),
 and the absolute path of your clone (below: `/ABSOLUTE/PATH/TO/filinglens`).
 
-## Claude Desktop
-Settings → Developer → Edit Config (`claude_desktop_config.json`):
+## Client configuration
+Most MCP clients read an `mcpServers` block. Add:
 ```json
 {
   "mcpServers": {
@@ -26,16 +26,12 @@ Settings → Developer → Edit Config (`claude_desktop_config.json`):
   }
 }
 ```
-Restart Claude Desktop; ask e.g. *"Using FilingLens, compare Infosys and TCS operating margins for FY25."*
+- **Cursor:** `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project).
+- **VS Code:** `.vscode/mcp.json` in the workspace (use `"servers"` as the top-level key).
+- **Desktop assistants:** paste the block into the app's MCP / developer config and restart it.
+
+Then ask, e.g. *"Using FilingLens, compare Infosys and Maruti Suzuki net profit margin for FY25."*
 If `uv` is not found, use its absolute path (`which uv`).
-
-## Cursor
-`~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project) — same JSON as above.
-
-## Claude Code
-```bash
-claude mcp add filinglens -- uv --directory /ABSOLUTE/PATH/TO/filinglens run python -m backend.mcp_server
-```
 
 ## Check it works without a client
 ```bash

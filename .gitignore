@@ -1,4 +1,4 @@
-# Reference repos are studied locally and NEVER committed
+# Third-party repos studied locally; never committed
 references/
 
 # Secrets
@@ -6,7 +6,7 @@ references/
 .env.*
 !.env.example
 
-# Data (PDFs are downloaded by the owner; FinanceBench is CC-BY-NC and not redistributed)
+# Data (PDFs are downloaded by hand; FinanceBench is CC-BY-NC and not redistributed)
 data/raw/*
 !data/raw/.gitkeep
 data/financebench/
@@ -49,3 +49,14 @@ next-env.d.ts
 
 # eval drafts (regenerable) and LLM response cache
 evals/datasets/candidates.jsonl
+
+# Local working notes (kept on disk, not published)
+CLAUDE.md
+AGENTS.md
+frontend/AGENTS.md
+frontend/CLAUDE.md
+.claude/
+docs/SPEC.md
+docs/TODO-HUMAN.md
+docs/reference-notes.md
+docs/demo-script.md

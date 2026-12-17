@@ -4,6 +4,12 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- A one-minute video walkthrough of the live site (`make walkthrough`) and a mobile screenshot row in the README.
+- `docs/adding-reports.md`: downloading, registering, ingesting and publishing a new annual report.
+### Changed
+- `make screenshots` records from a site serving the real corpus (default: the live demo) instead of fixtures.
+- The MCP guide documents one client configuration that works across clients.
 
 ## [1.1.3] - 2026-12-17
 ### Fixed
@@ -70,7 +76,6 @@ First public release: live on free tiers (Vercel + Render + Neon), no card requi
 - PDFs for the viewer served from a public Hugging Face dataset (`PDF_BASE_URL` redirect).
 - `scripts/push_secrets.py` (GitHub secrets from a git-ignored file, values never printed), Dependabot,
   least-privilege workflow tokens, branch protection, secret scanning + push protection.
-- `docs/demo-script.md` (2-minute interview demo).
 - Next.js research UI: live step timeline, verified-number badge, citation chips, page/PDF viewer with highlighted
   figures, charts, follow-ups, history, filters, bring-your-own Gemini key; evals and about pages.
 - `/examples` endpoint; per-citation `highlights`; readable document titles.

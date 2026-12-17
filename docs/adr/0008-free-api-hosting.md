@@ -6,7 +6,7 @@
 The API image ([ADR 0007](0007-container-images.md)) needs a container host that costs nothing and asks for no card.
 We tried three:
 
-- **Google Cloud Run** (scale to zero, WIF deploys) needs a billing account, and the owner's card was declined.
+- **Google Cloud Run** (scale to zero, WIF deploys) needs a billing account, and my card was declined.
 - **Hugging Face Docker Spaces** (2 vCPU / 16 GB free) now answer `402 Payment Required`: Docker and Gradio
   Spaces on free CPU need PRO.
 - **Render's free plan** has no payment step, runs a Dockerfile, offers Singapore (same region as Neon), and
