@@ -30,7 +30,7 @@ jobs:
       WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
       SEARCH_CORPORA: ${{ vars.SEARCH_CORPORA || 'india,fixture' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: auth
         uses: google-github-actions/auth@v2
         with:

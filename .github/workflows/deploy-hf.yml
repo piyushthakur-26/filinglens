@@ -34,7 +34,7 @@ jobs:
       SEARCH_CORPORA: ${{ vars.SEARCH_CORPORA }}
       HF_SPACE: ${{ vars.HF_SPACE || 'filinglens-api' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
