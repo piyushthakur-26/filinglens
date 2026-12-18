@@ -91,7 +91,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .cache
           key: eval-cache-${{ inputs.suite }}-${{ hashFiles('backend/agent/prompts/**') }}
